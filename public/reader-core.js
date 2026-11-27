@@ -75,6 +75,14 @@
     return chunks;
   };
 
+  // Speech rate for a WPM (~150 wpm = rate 1.0). Chrome's network voices ("Google US English",
+  // localService === false) silently never start above rate 2.0: no onstart, no error. Local
+  // voices accept much higher rates, so only network voices are capped.
+  const ttsRateFor = (wpm, voice) => {
+    const rate = Math.min(3, Math.max(0.5, wpm / 150));
+    return voice && voice.localService === false ? Math.min(rate, 2) : rate;
+  };
+
   root.BriskReadReaderCore = {
     getOrpIndex,
     getPhraseParts,
@@ -83,5 +91,6 @@
     getPlaybackStart,
     getIndexFromPercent,
     chunkForTTS,
+    ttsRateFor,
   };
 })(globalThis);

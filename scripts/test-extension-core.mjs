@@ -39,6 +39,10 @@ assert.equal(X.wordAt(starts, 99), 3);
 assert.equal(X.wordAt([], 3), 0);
 assert.equal(X.rateForWpm(150), 1);
 assert.equal(X.rateForWpm(9000), 3);
+// Network voices go silent above rate 2.0 in Chrome; local voices keep the full range.
+assert.equal(X.rateForWpm(350, { localService: false }), 2);
+assert.equal(X.rateForWpm(225, { localService: false }), 1.5);
+assert.equal(X.rateForWpm(350, { localService: true }), 350 / 150);
 
 // voices: natural cloud voices beat legacy robotic ones
 const natural = { name: 'Microsoft Aria Online (Natural) - English', lang: 'en-US', localService: false };

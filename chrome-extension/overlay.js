@@ -541,12 +541,12 @@
     const s = synth();
     const u = new SpeechSynthesisUtterance(chunk.text);
     sp.utterance = u; // keep a reference: Chrome can garbage-collect a playing utterance
-    u.rate = X.rateForWpm(state.settings.wpm);
     const voice = pickVoice();
     if (voice) {
       u.voice = voice;
       u.lang = voice.lang;
     }
+    u.rate = X.rateForWpm(state.settings.wpm, voice);
     const first = X.wordAt(state.starts, chunk.offset);
     const last = X.wordAt(state.starts, chunk.offset + chunk.text.length - 1);
     const msPerWord = 60000 / (150 * u.rate);

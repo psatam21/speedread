@@ -9,6 +9,7 @@ const {
   getPlaybackStart,
   getIndexFromPercent,
   chunkForTTS,
+  ttsRateFor,
 } = globalThis.BriskReadReaderCore;
 assert.equal(getOrpIndex('horizontal'), 3);
 assert.deepEqual(getPhraseParts(['keep', 'the', 'meaning'], 1), {
@@ -47,5 +48,13 @@ assert.equal(chunkForTTS('just a short line', 0, 180).length, 1);
 assert.deepEqual(chunkForTTS('   ', 0, 180), []);
 // A single unbroken run longer than the cap still terminates.
 assert.ok(chunkForTTS('x'.repeat(500), 0, 180).length >= 3);
+
+
+// Chrome's network voices never start above rate 2.0 (Audio Sync froze at the 350 wpm default).
+assert.equal(ttsRateFor(350, { localService: false }), 2);
+assert.equal(ttsRateFor(150, { localService: false }), 1);
+assert.equal(ttsRateFor(350, { localService: true }), 350 / 150);
+assert.equal(ttsRateFor(9000, null), 3);
+assert.equal(ttsRateFor(10, undefined), 0.5);
 
 console.log('reader-core checks passed');

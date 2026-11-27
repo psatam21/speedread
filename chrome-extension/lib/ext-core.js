@@ -76,8 +76,15 @@
     return lo;
   };
 
-  /** Speech rate for a WPM. ~150 wpm is rate 1.0 for most voices (site uses the same). */
-  const rateForWpm = (wpm) => Math.min(3, Math.max(0.5, wpm / 150));
+  /**
+   * Speech rate for a WPM. ~150 wpm is rate 1.0 for most voices (site uses the same).
+   * Chrome's network voices (localService === false) silently never start above 2.0,
+   * so pass the voice and those are capped; local voices keep the full range.
+   */
+  const rateForWpm = (wpm, voice) => {
+    const rate = Math.min(3, Math.max(0.5, wpm / 150));
+    return voice && voice.localService === false ? Math.min(rate, 2) : rate;
+  };
 
   /**
    * Rank voices so natural/neural cloud voices win: Edge "Online (Natural)",

@@ -1230,6 +1230,7 @@ const marqueeFeatures = [
       getPlaybackStart,
       getIndexFromPercent,
       chunkForTTS,
+      ttsRateFor,
     } = window.BriskReadReaderCore;
 
     // Parse text to word mappings with coordinate tracking
@@ -1711,6 +1712,7 @@ const marqueeFeatures = [
       ttsVisualTimer = null;
       ttsVisualQueue = [];
       clearTTSWatchdog();
+      clearTimeout(state.ttsEstTimer);
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
@@ -1809,13 +1811,12 @@ const marqueeFeatures = [
       }
     };
 
-    const armTTSWatchdog = (runId, chunk) => {
+    const armTTSWatchdog = (runId) => {
       clearTTSWatchdog();
-      const rate = Math.min(3.0, Math.max(0.5, state.wpm / 150));
-      // Generous estimate of how long this chunk should take (~14 chars/sec at rate 1),
-      // padded 2x for slow starts. If we're past it with zero life signs, something died.
-      const expectedMs = (chunk.text.length / (14 * rate)) * 1000;
-      const limit = Math.max(3500, Math.min(expectedMs * 2, 30000));
+      // Fires only if the chunk produced no event at all (no onstart, no boundary). Working
+      // voices start within ~0.5s, so a dropped chunk is caught in seconds rather than after
+      // its whole expected duration (up to 30s, which looked like the reader had stopped).
+      const limit = 3000;
       state.ttsWatchdogTimer = setTimeout(() => {
         if (runId !== state.ttsRunId || !state.isPlaying || !state.ttsActive) return;
         if (state.ttsChunkGotSignal) return;
@@ -1874,6 +1875,16 @@ const marqueeFeatures = [
       speakChunk(state.ttsRunId);
     };
 
+    // Word index containing (or just before) a character offset in the original text.
+    const wordIndexAtChar = (charIndex) => {
+      for (let i = 0; i < state.wordObjects.length; i++) {
+        const w = state.wordObjects[i];
+        if (charIndex >= w.startIndex && charIndex < w.endIndex) return i;
+      }
+      const after = state.wordObjects.findIndex(w => w.startIndex > charIndex);
+      return after === -1 ? state.wordObjects.length - 1 : after - 1;
+    };
+
     const speakChunk = (runId, isRetry = false) => {
       if (runId !== state.ttsRunId || !state.isPlaying || !state.ttsActive) return;
 
@@ -1887,45 +1898,59 @@ const marqueeFeatures = [
 
       const utterance = new SpeechSynthesisUtterance(chunk.text);
       state.ttsUtterance = utterance; // also keeps it alive; unreferenced utterances get GC'd mid-speech
-      utterance.rate = Math.min(3.0, Math.max(0.5, state.wpm / 150)); // ~150 WPM is rate 1.0
       utterance.pitch = parseFloat(document.getElementById('slider-pitch').value || '1.0');
 
       const voice = pickTTSVoice();
       if (voice) utterance.voice = voice;
+      // Capped at 2.0 for network voices, which go silent above it (see ttsRateFor).
+      utterance.rate = ttsRateFor(state.wpm, voice);
 
       // Liveness tracking for the watchdog (see recoverTTSStall).
       state.ttsChunkGotSignal = false;
+
+      // Chrome's Google network voices speak but send NO word-boundary events, so the
+      // boundary-driven visuals froze while audio played. Until a boundary arrives, step
+      // through this chunk's words on an estimated clock (~165 wpm at rate 1.0).
+      const firstWord = Math.max(0, wordIndexAtChar(chunk.offset));
+      const lastWord = Math.max(firstWord, wordIndexAtChar(chunk.offset + chunk.text.length - 1));
+      const msPerWord = 60000 / (165 * utterance.rate);
+      let gotBoundary = false;
+      clearTimeout(state.ttsEstTimer);
+      const estimateStep = (index) => {
+        if (gotBoundary || runId !== state.ttsRunId || !state.isPlaying || index > lastWord) return;
+        state.currentIndex = index;
+        state.stats.wordsRead += 1;
+        state.stats.timeSpent += 1 / state.wpm;
+        renderRSVPWord();
+        state.ttsEstTimer = setTimeout(() => estimateStep(index + 1), msPerWord);
+      };
+
       utterance.onstart = () => {
-        if (runId === state.ttsRunId) state.ttsChunkGotSignal = true;
+        if (runId !== state.ttsRunId) return;
+        state.ttsChunkGotSignal = true;
+        if (!gotBoundary) estimateStep(Math.max(firstWord, state.currentIndex));
       };
 
       utterance.onboundary = (event) => {
         if (runId !== state.ttsRunId || !state.isPlaying) return;
         state.ttsChunkGotSignal = true;
         if (event.name !== 'word') return;
-        const charIndex = event.charIndex + chunk.offset;
-
-        // Find matching word based on character coordinates
-        let matchedIdx = -1;
-        for (let i = 0; i < state.wordObjects.length; i++) {
-          const w = state.wordObjects[i];
-          if (charIndex >= w.startIndex && charIndex < w.endIndex) {
-            matchedIdx = i;
-            break;
-          }
-        }
-
-        // Fallback: if charIndex falls on space/punctuation, align to the word immediately preceding it
-        if (matchedIdx === -1) {
-          matchedIdx = state.wordObjects.findIndex(w => w.startIndex > charIndex) - 1;
-        }
-
+        // Real boundaries arrived: they drive the visuals, the estimate stops.
+        gotBoundary = true;
+        clearTimeout(state.ttsEstTimer);
+        const matchedIdx = wordIndexAtChar(event.charIndex + chunk.offset);
         if (matchedIdx !== -1) queueTTSVisualWord(matchedIdx);
       };
 
       utterance.onend = () => {
         if (runId !== state.ttsRunId) return;
         clearTTSWatchdog();
+        clearTimeout(state.ttsEstTimer);
+        if (!gotBoundary && state.isPlaying) {
+          // Estimated clock may lag or lead the voice: snap to the chunk's last word.
+          state.currentIndex = lastWord;
+          renderRSVPWord();
+        }
         state.ttsChunkGotSignal = true;
         state.ttsRetryCount = 0; // chunk completed cleanly — reset the failure budget
         state.ttsChunkIndex += 1;
@@ -1935,6 +1960,7 @@ const marqueeFeatures = [
       utterance.onerror = (e) => {
         if (runId !== state.ttsRunId) return;
         clearTTSWatchdog();
+        clearTimeout(state.ttsEstTimer);
         // We cancel deliberately on pause/seek/restart; those aren't real failures.
         if (e.error === 'interrupted' || e.error === 'canceled') return;
 
@@ -1966,7 +1992,7 @@ const marqueeFeatures = [
       // A synth left in "paused" state (tab switch, OS quirk) swallows speak() calls.
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
 
-      armTTSWatchdog(runId, chunk);
+      armTTSWatchdog(runId);
       window.speechSynthesis.speak(utterance);
     };
 
