@@ -1,5 +1,5 @@
 ---
-import { ADSENSE_CLIENT } from '../data/adsense';
+import { ADSENSE_CLIENT, ADSENSE_SLOTS } from '../data/adsense';
 /**
  * Google AdSense display unit.
  * Renders only when PUBLIC_ADSENSE_CLIENT_ID + a unit id are set.
@@ -23,13 +23,7 @@ const {
 
 const client = ADSENSE_CLIENT;
 
-const envSlotMap: Record<string, string | undefined> = {
-  TOP: import.meta.env.PUBLIC_ADSENSE_SLOT_TOP,
-  MID: import.meta.env.PUBLIC_ADSENSE_SLOT_MID,
-  BOTTOM: import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM,
-};
-
-const unitId = unitIdProp || envSlotMap[placement];
+const unitId = unitIdProp || ADSENSE_SLOTS[placement];
 const showRealAd = Boolean(client && unitId);
 const showPlaceholder = import.meta.env.DEV || import.meta.env.PUBLIC_ADSENSE_SHOW_PLACEHOLDERS === 'true';
 ---

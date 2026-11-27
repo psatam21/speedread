@@ -3,13 +3,18 @@
 ## Current state
 **Goal:** Grow organic search traffic to briskread.com, a free, ad-supported online speed reader (Astro 7 static site on Vercel), monetize with AdSense, and redesign it to feel clearly premium.
 **Deadline:** none
-**Where we are:** 2026-11-28: /humanizer repositioned as a "make stiff writing sound natural" editor (detector-score strip, Turnitin/Winnowing copy and "bypass" wording removed). Four comparison/alternative posts live (spreeder-alternatives, briskread-vs-spreeder, bionic-reading-alternatives, accelareader-alternatives). ads.txt now generated from PUBLIC_ADSENSE_CLIENT_ID; Bing meta tag via PUBLIC_BING_SITE_VERIFICATION; IndexNow key file + `npm run indexnow` (run after each deploy). Next: Prathamesh signs up for AdSense and Bing Webmaster Tools; then reviews pages and more comparison pages.
+**Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
 **Open questions:**
-- AdSense: Prathamesh signs up at adsense.google.com, sets PUBLIC_ADSENSE_CLIENT_ID (+ SLOT_TOP/MID after approval) in Vercel, redeploys; ads.txt follows automatically. Enable Google's CMP for EEA/UK.
-- Bing: import site from Search Console in Bing Webmaster Tools (no code needed).
-- Local OneDrive checkout: OneDrive's sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
+- AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
+- Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
+- Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-11-28 - Minimal ads layout; AdSense ID committed to code
+**Decided:** Manual display units only, Auto ads OFF: TOP+MID on home, one unit per tool page, none on blog posts. Publisher and slot IDs live in src/data/adsense.ts (env vars still override), because the Vercel connector lacks env-var permission and these IDs are public anyway.
+**Why:** Prathamesh wants minimal ads that still monetize. Ad-free blog posts keep the pages AI engines cite clean. Rejected Auto ads: Google decides placement and count.
+**Consequence:** To add or move ads, edit AdSlot usage, not AdSense settings. If Auto ads is ever switched on in AdSense, it overrides this layout.
+
 ### 2026-11-28 - AI-search playbook adopted minus link schemes; humanizer repositioned; testimonials kept
 **Decided:** (Prathamesh's call) Follow the Reddit "GEO" playbook: question pages, Bing indexing, listicle/review/comparison/alternative posts. Claude skipped link swaps and paid mentions. Humanizer copy no longer mentions detectors, Turnitin or bypassing. Homepage testimonials stay (Prathamesh: "not a point"). Ads: manual units only, auto ads off, for few ads.
 **Why:** Reciprocal and unlabelled paid links are Google link spam, a risk for a domain seeking AdSense. Detector-bypass marketing conflicts with AdSense policy on enabling dishonest behaviour. Comparison posts state competitor details "as of November 2026" because third-party pricing sources conflict.
