@@ -1,0 +1,67 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'Does Bionic Reading actually work?',
+    a: 'For comfort, some readers say yes, including some with ADHD or dyslexia. For speed, independent tests so far have not found a reliable gain in reading speed or comprehension for typical readers. Try it on your own text and measure.',
+  },
+  {
+    q: 'Is Bionic Reading free?',
+    a: 'There is a free app tier. As of November 2026 it caps text conversion at 2,000 characters, with website conversion listed as unlimited. Fonts, the Word add-in and premium app tiers are paid.',
+  },
+  {
+    q: 'Can I use Bionic Reading on a PDF?',
+    a: 'The company suggests converting the PDF to a Word file and using its fonts or Word add-in. BriskRead can open a PDF directly and show it in bionic mode for free.',
+  },
+];
+---
+
+<BlogPost slug="bionic-reading-review" faqs={faqs} related={['bionic-reading-alternatives', 'best-online-speed-readers', 'how-to-speed-read-online']}>
+  <div class="tldr" role="note" aria-label="Verdict">
+    <p class="tldr-label">Verdict</p>
+    <ul>
+      <li><strong>Best for:</strong> readers who find bolded word starts easier on the eyes, especially on phones and in Word.</li>
+      <li><strong>Skip if:</strong> you are buying it to read faster. The evidence for that is weak.</li>
+      <li><strong>Price model:</strong> free app tier with a 2,000-character text cap; paid app tiers, fonts and add-ins (November 2026).</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    Disclosure: we make <a href="/">BriskRead</a>, which includes a free bionic mode, so we compete in part with Bionic Reading. We reviewed its product pages and free tier in November 2026.
+  </p>
+
+  <h2>What Bionic Reading is</h2>
+  <p>
+    Bionic Reading® is a patented, trademarked method that bolds the first part of each word, so the eye lands on those letters and the brain fills in the rest. The company now sells it in about fifteen forms: a reading app, real fonts for iOS and Mac, a font keyboard, a Microsoft Word add-in, an InDesign plugin, and licences for publishers and apps.
+  </p>
+
+  <h2>What we liked</h2>
+  <ul>
+    <li><strong>Polish and reach.</strong> Fonts that work system-wide and a Word add-in mean you are not stuck in one app.</li>
+    <li><strong>Privacy-minded fonts.</strong> The font products are buy-once with no tracking, per the company.</li>
+    <li><strong>It does help some people feel focused.</strong> Many users, including some with ADHD, describe it as calmer to read.</li>
+  </ul>
+
+  <h2>What we did not like</h2>
+  <ul>
+    <li><strong>The speed story is thin.</strong> Independent experiments have not shown typical readers reading faster or understanding more.</li>
+    <li><strong>Tight free tier.</strong> 2,000 characters is about a page of text.</li>
+    <li><strong>PDFs need a workaround.</strong> The official route is converting to Word first.</li>
+  </ul>
+
+  <h2>How to test it on yourself</h2>
+  <ol>
+    <li>Take the <a href="/reading-speed-test">reading speed test</a> with normal text.</li>
+    <li>Paste a similar passage into the free <a href="/bionic-reading#converter">bionic converter</a> and time yourself again.</li>
+    <li>Compare speed and how much you remember. Keep it only if both hold up.</li>
+  </ol>
+  <p>
+    Looking for free options without the character cap? See <a href="/blog/bionic-reading-alternatives">free Bionic Reading alternatives</a>.
+  </p>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/bionic-reading#converter">Try the free bionic converter</a>
+    <a class="btn btn-secondary" href="/blog/bionic-reading-alternatives">Bionic Reading alternatives</a>
+  </p>
+</BlogPost>

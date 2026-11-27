@@ -1,4 +1,5 @@
 ---
+import { ADSENSE_CLIENT } from '../data/adsense';
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/500.css';
 import '@fontsource/newsreader/400-italic.css';
@@ -41,7 +42,7 @@ const {
   modifiedTime,
 } = Astro.props;
 
-const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT_ID as string | undefined;
+const adsenseClient = ADSENSE_CLIENT;
 const adsenseAutoAds = import.meta.env.PUBLIC_ADSENSE_AUTO_ADS === 'true';
 const adsenseVerification = import.meta.env.PUBLIC_ADSENSE_VERIFICATION as string | undefined;
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION as string | undefined;

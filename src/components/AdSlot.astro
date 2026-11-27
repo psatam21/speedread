@@ -1,4 +1,5 @@
 ---
+import { ADSENSE_CLIENT } from '../data/adsense';
 /**
  * Google AdSense display unit.
  * Renders only when PUBLIC_ADSENSE_CLIENT_ID + a unit id are set.
@@ -20,7 +21,7 @@ const {
   label = 'Advertisement',
 } = Astro.props;
 
-const client = import.meta.env.PUBLIC_ADSENSE_CLIENT_ID as string | undefined;
+const client = ADSENSE_CLIENT;
 
 const envSlotMap: Record<string, string | undefined> = {
   TOP: import.meta.env.PUBLIC_ADSENSE_SLOT_TOP,

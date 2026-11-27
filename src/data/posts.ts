@@ -18,6 +18,42 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'spreeder-review',
+    title: 'Spreeder Review (2026): Worth the Lifetime Price?',
+    description:
+      'Hands-on Spreeder review: the speed e-reader, training exercises, 52 file formats, lifetime pricing and refund guarantee. Who should buy it and who should not.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'Spreeder review: is the lifetime plan worth it?',
+    label: 'Reviews',
+    crumb: 'Spreeder review',
+    blurb: 'A trainer with a cloud library, sold once for life. Good for drills, overkill for quick reading.',
+  },
+  {
+    slug: 'accelareader-review',
+    title: 'AccelaReader Review: A Free RSVP Reader, Tested',
+    description:
+      'AccelaReader review after testing it: paste-and-play RSVP at 300 WPM, keyboard shortcuts, chunking and a bookmarklet. Fast and free, but limited for PDFs.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'AccelaReader review: simple, free, and limited',
+    label: 'Reviews',
+    crumb: 'AccelaReader review',
+    blurb: 'The quickest RSVP reader to start, and what you give up for that simplicity.',
+  },
+  {
+    slug: 'bionic-reading-review',
+    title: 'Bionic Reading Review (2026): Does It Work?',
+    description:
+      'Bionic Reading review: the app, fonts and Word add-in, the free tier limit, pricing, and what independent studies found about speed and comprehension.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'Bionic Reading review: comfortable for some, not faster for most',
+    label: 'Reviews',
+    crumb: 'Bionic Reading review',
+    blurb: 'Fifteen products built on one idea. What it does well, and what the research says.',
+  },
+  {
     slug: 'spreeder-alternatives',
     title: 'Spreeder Alternatives: 5 Free Speed Readers (2026)',
     description:

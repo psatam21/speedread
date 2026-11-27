@@ -1,0 +1,63 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'Is AccelaReader free?',
+    a: 'Yes. AccelaReader is a free browser RSVP tool from Iris Reading, which sells separate speed-reading courses.',
+  },
+  {
+    q: 'What are the AccelaReader keyboard shortcuts?',
+    a: 'Space plays or pauses, r restarts, n starts new text, s opens settings, the left and right arrows skip back or ahead, and the up and down arrows change speed by 25 WPM.',
+  },
+  {
+    q: 'Can AccelaReader open PDFs?',
+    a: 'No. You paste text into it, or send a page with its bookmarklet. For PDFs, use a reader that imports files, such as BriskRead.',
+  },
+];
+---
+
+<BlogPost slug="accelareader-review" faqs={faqs} related={['accelareader-alternatives', 'rsvp-reading-explained', 'speed-read-pdf-online']}>
+  <div class="tldr" role="note" aria-label="Verdict">
+    <p class="tldr-label">Verdict</p>
+    <ul>
+      <li><strong>Best for:</strong> flashing a pasted article in under ten seconds of setup.</li>
+      <li><strong>Skip if:</strong> your reading lives in PDFs, or you want audio or saved progress.</li>
+      <li><strong>Price:</strong> free.</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    Disclosure: we make <a href="/">BriskRead</a>, which competes with AccelaReader. We tested AccelaReader in the browser in November 2026.
+  </p>
+
+  <h2>What it is</h2>
+  <p>
+    AccelaReader is a free RSVP reader (one word flashed at a time in one spot) from Iris Reading. You press Begin, paste text, and it plays. The default is 1 word at 300 WPM, and you can show more words per flash.
+  </p>
+
+  <h2>What we liked</h2>
+  <ul>
+    <li><strong>Zero friction.</strong> No account, no install, nothing to configure.</li>
+    <li><strong>Good keyboard control.</strong> Space to pause, arrows to skip and to change speed in 25 WPM steps, r to restart.</li>
+    <li><strong>Bookmarklet.</strong> Send a web page to the reader from your bookmarks bar.</li>
+  </ul>
+
+  <h2>What we did not like</h2>
+  <ul>
+    <li><strong>Paste only.</strong> Copying text out of a PDF loses headings and breaks lines.</li>
+    <li><strong>No audio.</strong> Nothing reads aloud alongside the flashed words.</li>
+    <li><strong>No context view.</strong> RSVP hides the surrounding sentence; there is no page mode to fall back to.</li>
+    <li><strong>No memory.</strong> Close the tab and your place is gone.</li>
+  </ul>
+
+  <h2>Who should use something else</h2>
+  <p>
+    Students reading PDFs, and anyone who loses the thread at speed, will do better with a reader that has file import and more than one mode. <a href="/">BriskRead</a> keeps the same paste-and-play start, and adds PDF/EPUB import, <a href="/blog/audio-sync-speed-reading">Audio Sync</a>, resume, and Focus, Bionic and Page modes, free. More options: <a href="/blog/accelareader-alternatives">AccelaReader alternatives</a>.
+  </p>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/#importer-card">Try BriskRead free</a>
+    <a class="btn btn-secondary" href="/blog/rsvp-reading-explained">What is RSVP?</a>
+  </p>
+</BlogPost>
