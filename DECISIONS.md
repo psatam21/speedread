@@ -5,11 +5,17 @@
 **Deadline:** none
 **Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
 **Open questions:**
+- Chrome Web Store: Prathamesh uploads release/briskread-extension-v2.0.0.zip and fills the listing by hand (automation is blocked by Chrome).
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-11-28 - Chrome Web Store submission is manual; extension verified for release
+**Decided:** Ship extension 2.0.0 as built (not a rebuild). Fixed the extractor for docs pages whose <main> wraps small <article> cards. Prathamesh does the Chrome Web Store dashboard steps by hand from chrome-extension/store/PUBLISHING.md and LISTING.md.
+**Why:** Chrome forbids extensions (Claude in Chrome) from scripting Web Store pages, and the app's built-in browser cannot load the Web Store. 20/20 e2e tests pass (on Edge; Playwright's Chromium 151 fails to start on this Windows build) and 14/19 live sites read cleanly; misses were bot walls, a maintenance page and a near-empty homepage. Spoofing a user agent to get past bot walls was rejected as evasion.
+**Consequence:** Run e2e with EXT_CHANNEL=msedge. After approval, update /extension with the store link and an Add to Chrome button.
+
 ### 2026-11-28 - Minimal ads layout; AdSense ID committed to code
 **Decided:** Manual display units only, Auto ads OFF: TOP+MID on home, one unit per tool page, none on blog posts. Publisher and slot IDs live in src/data/adsense.ts (env vars still override), because the Vercel connector lacks env-var permission and these IDs are public anyway.
 **Why:** Prathamesh wants minimal ads that still monetize. Ad-free blog posts keep the pages AI engines cite clean. Rejected Auto ads: Google decides placement and count.
