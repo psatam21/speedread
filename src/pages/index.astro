@@ -1231,6 +1231,8 @@ const marqueeFeatures = [
       getIndexFromPercent,
       chunkForTTS,
       ttsRateFor,
+      initialTTSPace,
+      updateTTSPace,
       voiceScore,
       curateVoices,
     } = window.BriskReadReaderCore;
@@ -1885,18 +1887,23 @@ const marqueeFeatures = [
 
       const voice = pickTTSVoice();
       if (voice) utterance.voice = voice;
-      // Capped for clarity (see ttsRateFor); visuals follow the voice, not the WPM slider.
-      utterance.rate = ttsRateFor(state.wpm);
+      // Each voice speaks at its own pace per rate unit; use what this voice has measured so
+      // far so the spoken wpm matches the slider (capped for clarity, see ttsRateFor).
+      state.ttsPace = state.ttsPace || {};
+      const paceKey = voice ? voice.voiceURI || voice.name : 'default';
+      const pace = state.ttsPace[paceKey] || initialTTSPace(voice);
+      utterance.rate = ttsRateFor(state.wpm, pace);
 
       // Liveness tracking for the watchdog (see recoverTTSStall).
       state.ttsChunkGotSignal = false;
 
       // Chrome's Google network voices speak but send NO word-boundary events, so the
       // boundary-driven visuals froze while audio played. Until a boundary arrives, step
-      // through this chunk's words on an estimated clock (~165 wpm at rate 1.0).
+      // through this chunk's words at the pace this voice is expected to speak.
       const firstWord = Math.max(0, wordIndexAtChar(chunk.offset));
       const lastWord = Math.max(firstWord, wordIndexAtChar(chunk.offset + chunk.text.length - 1));
-      const msPerWord = 60000 / (165 * utterance.rate);
+      const msPerWord = 60000 / (150 * pace * utterance.rate);
+      let spokeAt = 0;
       let gotBoundary = false;
       clearTimeout(state.ttsEstTimer);
       const estimateStep = (index) => {
@@ -1910,6 +1917,7 @@ const marqueeFeatures = [
 
       utterance.onstart = () => {
         if (runId !== state.ttsRunId) return;
+        spokeAt = performance.now();
         state.ttsChunkGotSignal = true;
         if (!gotBoundary) estimateStep(Math.max(firstWord, state.currentIndex));
       };
@@ -1933,6 +1941,9 @@ const marqueeFeatures = [
           // Estimated clock may lag or lead the voice: snap to the chunk's last word.
           state.currentIndex = lastWord;
           renderRSVPWord();
+        }
+        if (spokeAt) {
+          state.ttsPace[paceKey] = updateTTSPace(pace, lastWord - firstWord + 1, performance.now() - spokeAt, utterance.rate);
         }
         state.ttsChunkGotSignal = true;
         state.ttsRetryCount = 0; // chunk completed cleanly — reset the failure budget

@@ -75,13 +75,29 @@
     return chunks;
   };
 
-  // Fastest speech that still sounds like words. Above ~1.6x (about 240 wpm) voices turn
-  // into blabber, so Audio Sync caps the voice here and the visuals slow to follow it.
-  const TTS_MAX_CLEAR_RATE = 1.6;
+  // Fastest speech that still sounds like words. Above ~240 wpm voices turn into blabber,
+  // so Audio Sync caps the spoken pace here and the visuals slow to follow it.
+  const TTS_MAX_CLEAR_WPM = 240;
+  const TTS_MAX_CLEAR_RATE = TTS_MAX_CLEAR_WPM / 150;
 
-  // Speech rate for a WPM (~150 wpm = rate 1.0), capped for clarity. The cap also keeps
-  // Chrome's network voices under 2.0, above which they silently never start.
-  const ttsRateFor = (wpm) => Math.min(TTS_MAX_CLEAR_RATE, Math.max(0.5, wpm / 150));
+  // Voices do not share one speed scale. Measured in Chrome (2026-11-28): Google US English
+  // speaks 189 wpm at rate 1.0 and 428 wpm at 1.6 (steeper than linear); Microsoft voices sit
+  // near 150 wpm per 1.0. `pace` is a voice's spoken wpm per rate unit divided by 150.
+  const initialTTSPace = (voice) =>
+    voice && voice.localService === false && /google/i.test(voice.name || '') ? 1.25 : 1;
+
+  // Rate that makes this voice speak at the target wpm (capped for clarity). Never above
+  // 2.0: Chrome's network voices silently never start past it.
+  const ttsRateFor = (wpm, pace = 1) =>
+    Math.min(2, Math.max(0.5, Math.min(wpm, TTS_MAX_CLEAR_WPM) / (150 * pace)));
+
+  // Learn a voice's real pace from a finished chunk, so the next chunk lands on the target.
+  // Short chunks are too noisy to trust; the blend keeps one odd chunk from swinging it.
+  const updateTTSPace = (pace, words, ms, rate) => {
+    if (!(words >= 4 && ms >= 1200 && rate > 0)) return pace;
+    const measured = (words / ms) * 60000 / (150 * rate);
+    return Math.min(3, Math.max(0.5, pace * 0.4 + measured * 0.6));
+  };
 
   // Rank voices for Audio Sync: reliability first, then quality.
   // - Edge "Online (Natural)" voices: best quality, and they report word timing.
@@ -123,6 +139,9 @@
     chunkForTTS,
     ttsRateFor,
     TTS_MAX_CLEAR_RATE,
+    TTS_MAX_CLEAR_WPM,
+    initialTTSPace,
+    updateTTSPace,
     voiceScore,
     curateVoices,
   };

@@ -10,6 +10,8 @@ const {
   getIndexFromPercent,
   chunkForTTS,
   ttsRateFor,
+  initialTTSPace,
+  updateTTSPace,
   voiceScore,
   curateVoices,
 } = globalThis.BriskReadReaderCore;
@@ -52,11 +54,22 @@ assert.deepEqual(chunkForTTS('   ', 0, 180), []);
 assert.ok(chunkForTTS('x'.repeat(500), 0, 180).length >= 3);
 
 
-// Audio Sync speech is capped at a clear 1.6x; it was blabber (and silent on Google voices) above.
+// Audio Sync speech is capped at a clear 240 wpm; it was blabber (and silent on Google voices) above.
 assert.equal(ttsRateFor(350), 1.6);
 assert.equal(ttsRateFor(150), 1);
 assert.equal(ttsRateFor(9000), 1.6);
 assert.equal(ttsRateFor(10), 0.5);
+// A voice that runs 25% fast gets a lower rate for the same wpm; never above 2.0.
+assert.equal(ttsRateFor(150, 1.25), 0.8);
+assert.equal(ttsRateFor(240, 0.5), 2);
+assert.equal(initialTTSPace({ name: 'Google US English', localService: false }), 1.25);
+assert.equal(initialTTSPace({ name: 'Microsoft Mark', localService: true }), 1);
+// Pace learning: Google at rate 1.6 measured 428 wpm (pace 1.78); the next rate slows it.
+const learned = updateTTSPace(1.25, 45, 45 / 428 * 60000, 1.6);
+assert.ok(learned > 1.5 && learned < 1.8, `learned pace ${learned}`);
+assert.ok(150 * learned * ttsRateFor(240, learned) <= 241);
+// Too-short chunks are ignored.
+assert.equal(updateTTSPace(1, 2, 500, 1), 1);
 
 // Voice ranking: reliable voices beat Google's network voices; non-English never listed.
 const V = (name, lang, localService = true) => ({ name, lang, localService });
