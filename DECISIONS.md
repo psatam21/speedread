@@ -5,7 +5,7 @@
 **Deadline:** none
 **Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
 **Open questions:**
-- Chrome Web Store: Prathamesh uploads release/briskread-extension-v2.0.0.zip and fills the listing by hand (automation is blocked by Chrome).
+- Chrome Web Store: extension 2.0.0 submitted for review 2026-11-28 under publisher "BriskRead" (non-trader). On approval: swap /extension install steps for an Add to Chrome button with the listing URL, deploy, npm run indexnow.
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
