@@ -12,6 +12,11 @@
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-11-28 - Audio Sync: reliable voices first, speech capped at 1.6x, 6-voice English list
+**Decided:** (Prathamesh's call: "keep a limited number of voices") Audio Sync defaults to Edge Natural, then Apple Enhanced, then device voices (Windows Chrome: Microsoft Mark); Google network voices rank last. The voice menu shows at most 6 English voices. Speech rate is capped at 1.6x (~240 wpm); above that the visuals slow to the voice.
+**Why:** Google's network voices (the old Chrome default) sounded like "blabbering in a different language" at 2x+, never start above 2.0, send no word-boundary events, and drop chunks at random. Device voices start in ~0.1s and report word timing. Rejected: keeping Google as default with fixes only (still flaky and garbled at speed).
+**Consequence:** Audio Sync is no longer faster than ~240 wpm; the WPM slider above that applies to silent reading. Ranking lives in public/reader-core.js (voiceScore/curateVoices). The extension still uses the old ranking; align it in 2.0.1.
+
 ### 2026-11-28 - Chrome Web Store submission is manual; extension verified for release
 **Decided:** Ship extension 2.0.0 as built (not a rebuild). Fixed the extractor for docs pages whose <main> wraps small <article> cards. Prathamesh does the Chrome Web Store dashboard steps by hand from chrome-extension/store/PUBLISHING.md and LISTING.md.
 **Why:** Chrome forbids extensions (Claude in Chrome) from scripting Web Store pages, and the app's built-in browser cannot load the Web Store. 20/20 e2e tests pass (on Edge; Playwright's Chromium 151 fails to start on this Windows build) and 14/19 live sites read cleanly; misses were bot walls, a maintenance page and a near-empty homepage. Spoofing a user agent to get past bot walls was rejected as evasion.

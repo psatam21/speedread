@@ -75,13 +75,43 @@
     return chunks;
   };
 
-  // Speech rate for a WPM (~150 wpm = rate 1.0). Chrome's network voices ("Google US English",
-  // localService === false) silently never start above rate 2.0: no onstart, no error. Local
-  // voices accept much higher rates, so only network voices are capped.
-  const ttsRateFor = (wpm, voice) => {
-    const rate = Math.min(3, Math.max(0.5, wpm / 150));
-    return voice && voice.localService === false ? Math.min(rate, 2) : rate;
+  // Fastest speech that still sounds like words. Above ~1.6x (about 240 wpm) voices turn
+  // into blabber, so Audio Sync caps the voice here and the visuals slow to follow it.
+  const TTS_MAX_CLEAR_RATE = 1.6;
+
+  // Speech rate for a WPM (~150 wpm = rate 1.0), capped for clarity. The cap also keeps
+  // Chrome's network voices under 2.0, above which they silently never start.
+  const ttsRateFor = (wpm) => Math.min(TTS_MAX_CLEAR_RATE, Math.max(0.5, wpm / 150));
+
+  // Rank voices for Audio Sync: reliability first, then quality.
+  // - Edge "Online (Natural)" voices: best quality, and they report word timing.
+  // - Apple Enhanced/Premium, then any voice installed on the device: always start,
+  //   report word timing, work offline.
+  // - Chrome's Google network voices last: they report no word timing, sometimes drop
+  //   speech, and were the "blabbering" default. Still selectable by hand.
+  // Non-English voices never appear (the reader is English-first).
+  const voiceScore = (voice) => {
+    const name = voice.name || '';
+    const lang = voice.lang || '';
+    if (!/^en([-_]|$)/i.test(lang)) return -1000;
+    let score = 0;
+    const local = voice.localService !== false;
+    if (/microsoft/i.test(name) && /natural/i.test(name)) score += 300;
+    else if (/enhanced|premium/i.test(name)) score += 250;
+    else if (local) score += 200;
+    else if (!/google/i.test(name)) score += 100; // other network voices
+    if (/^en[-_]us/i.test(lang)) score += 6;
+    else if (/^en[-_]gb/i.test(lang)) score += 4;
+    if (/\b(aria|jenny|guy|samantha|alex|mark)\b/i.test(name)) score += 3;
+    return score;
   };
+
+  /** The short list shown to users: English only, best first, at most `max`. */
+  const curateVoices = (voices, max = 6) =>
+    [...(voices || [])]
+      .filter((v) => voiceScore(v) > -1000)
+      .sort((a, b) => voiceScore(b) - voiceScore(a))
+      .slice(0, max);
 
   root.BriskReadReaderCore = {
     getOrpIndex,
@@ -92,5 +122,8 @@
     getIndexFromPercent,
     chunkForTTS,
     ttsRateFor,
+    TTS_MAX_CLEAR_RATE,
+    voiceScore,
+    curateVoices,
   };
 })(globalThis);

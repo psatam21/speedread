@@ -414,7 +414,7 @@ const marqueeFeatures = [
               <select id="select-voice">
                 <option value="">Default System Voice</option>
               </select>
-              <span class="tuner-hint">Uses voices installed on your device. Add more in your system speech settings.</span>
+              <span class="tuner-hint">Speech stays clear up to about 240 wpm. Above that, the words slow down to match the voice.</span>
             </div>
 
             <div class="tuner-card">
@@ -1231,6 +1231,8 @@ const marqueeFeatures = [
       getIndexFromPercent,
       chunkForTTS,
       ttsRateFor,
+      voiceScore,
+      curateVoices,
     } = window.BriskReadReaderCore;
 
     // Parse text to word mappings with coordinate tracking
@@ -1742,27 +1744,8 @@ const marqueeFeatures = [
       setTimeout(() => doSpeak(), wasBusy ? 150 : 0);
     };
 
-    // Rank every available voice so neural/natural cloud voices win by default.
-    // In Edge these are the exact "Online (Natural)" voices behind Read Aloud;
-    // in Chrome the Google network voices beat the robotic SAPI defaults;
-    // on macOS "Enhanced/Premium" Apple voices rank above plain ones.
-    const TTS_VOICE_SCORE = (voice) => {
-      const name = voice.name || '';
-      const lang = voice.lang || '';
-      let score = 0;
-      if (/^en([-_]|$)/i.test(lang)) score += 100;
-      if (/natural/i.test(name)) score += 60;
-      if (/online\s*\(/i.test(name)) score += 20;
-      if (/neural/i.test(name)) score += 45;
-      if (/enhanced|premium|siri/i.test(name)) score += 35;
-      if (/google/i.test(name)) score += 30;
-      // Remote voices generally sound better than built-in defaults; reliability
-      // issues are handled by the retry/fallback chain in speakChunk().
-      if (voice.localService === false) score += 12;
-      // Known robotic legacy Windows voices sink to the bottom.
-      if (/microsoft (david|zira|mark)\b/i.test(name)) score -= 40;
-      return score;
-    };
+    // Voice ranking lives in reader-core.js (voiceScore / curateVoices).
+    const TTS_VOICE_SCORE = voiceScore;
 
     const pickTTSVoice = () => {
       const voices = window.speechSynthesis.getVoices();
@@ -1784,9 +1767,9 @@ const marqueeFeatures = [
         return state.ttsBestVoice;
       }
 
-      const ranked = [...voices].sort((a, b) => TTS_VOICE_SCORE(b) - TTS_VOICE_SCORE(a));
-      state.ttsBestVoice = ranked[0];
-      return ranked[0];
+      const ranked = curateVoices(voices);
+      state.ttsBestVoice = ranked[0] || voices[0];
+      return state.ttsBestVoice;
     };
 
     /** Last-resort voice after repeated failures: most reliable local option. */
@@ -1902,8 +1885,8 @@ const marqueeFeatures = [
 
       const voice = pickTTSVoice();
       if (voice) utterance.voice = voice;
-      // Capped at 2.0 for network voices, which go silent above it (see ttsRateFor).
-      utterance.rate = ttsRateFor(state.wpm, voice);
+      // Capped for clarity (see ttsRateFor); visuals follow the voice, not the WPM slider.
+      utterance.rate = ttsRateFor(state.wpm);
 
       // Liveness tracking for the watchdog (see recoverTTSStall).
       state.ttsChunkGotSignal = false;
@@ -2577,18 +2560,18 @@ const marqueeFeatures = [
       const previous = voiceSelect.value;
       voiceSelect.innerHTML = '<option value="">Best available (auto)</option>';
 
-      const voices = [...window.speechSynthesis.getVoices()].sort(
-        (a, b) => TTS_VOICE_SCORE(b) - TTS_VOICE_SCORE(a)
-      );
-
-      const isPremiumVoice = (voice) => /natural|neural|enhanced|premium/i.test(voice.name || '');
+      // A short, English-only list, most reliable first (see voiceScore in reader-core.js).
+      const voices = curateVoices(window.speechSynthesis.getVoices());
+      const shortName = (voice) => (voice.name || '')
+        .replace(/^Microsoft\s+/i, '')
+        .replace(/\s+Online\s*\(Natural\)/i, ' (Natural)')
+        .replace(/\s+-\s+English.*$/i, '');
       voices.forEach(voice => {
         const option = document.createElement('option');
         option.value = voice.name;
-        const remote = voice.localService === false ? ' · online' : '';
-        option.textContent = isPremiumVoice(voice)
-          ? `✨ ${voice.name} (${voice.lang})${remote}`
-          : `${voice.name} (${voice.lang})${remote}`;
+        const region = /gb/i.test(voice.lang) ? 'UK' : /au/i.test(voice.lang) ? 'AU' : /in/i.test(voice.lang) ? 'India' : 'US';
+        const note = voice.localService === false && /google/i.test(voice.name) ? ' · online, may lag' : '';
+        option.textContent = `${shortName(voice)} · ${region}${note}`;
         voiceSelect.appendChild(option);
       });
 

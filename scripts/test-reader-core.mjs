@@ -10,6 +10,8 @@ const {
   getIndexFromPercent,
   chunkForTTS,
   ttsRateFor,
+  voiceScore,
+  curateVoices,
 } = globalThis.BriskReadReaderCore;
 assert.equal(getOrpIndex('horizontal'), 3);
 assert.deepEqual(getPhraseParts(['keep', 'the', 'meaning'], 1), {
@@ -50,11 +52,24 @@ assert.deepEqual(chunkForTTS('   ', 0, 180), []);
 assert.ok(chunkForTTS('x'.repeat(500), 0, 180).length >= 3);
 
 
-// Chrome's network voices never start above rate 2.0 (Audio Sync froze at the 350 wpm default).
-assert.equal(ttsRateFor(350, { localService: false }), 2);
-assert.equal(ttsRateFor(150, { localService: false }), 1);
-assert.equal(ttsRateFor(350, { localService: true }), 350 / 150);
-assert.equal(ttsRateFor(9000, null), 3);
-assert.equal(ttsRateFor(10, undefined), 0.5);
+// Audio Sync speech is capped at a clear 1.6x; it was blabber (and silent on Google voices) above.
+assert.equal(ttsRateFor(350), 1.6);
+assert.equal(ttsRateFor(150), 1);
+assert.equal(ttsRateFor(9000), 1.6);
+assert.equal(ttsRateFor(10), 0.5);
+
+// Voice ranking: reliable voices beat Google's network voices; non-English never listed.
+const V = (name, lang, localService = true) => ({ name, lang, localService });
+const edge = V('Microsoft Aria Online (Natural) - English (United States)', 'en-US', false);
+const david = V('Microsoft David - English (United States)', 'en-US');
+const googleUS = V('Google US English', 'en-US', false);
+const hindi = V('Google \u0939\u093f\u0928\u094d\u0926\u0940', 'hi-IN', false);
+const mac = V('Samantha (Enhanced)', 'en-US');
+assert.ok(voiceScore(edge) > voiceScore(mac));
+assert.ok(voiceScore(mac) > voiceScore(david));
+assert.ok(voiceScore(david) > voiceScore(googleUS));
+const list = curateVoices([hindi, googleUS, david, edge, mac], 6);
+assert.deepEqual(list.map((v) => v.name), [edge.name, mac.name, david.name, googleUS.name]);
+assert.equal(curateVoices(Array.from({ length: 20 }, (_, i) => V('Voice ' + i, 'en-US')), 6).length, 6);
 
 console.log('reader-core checks passed');
