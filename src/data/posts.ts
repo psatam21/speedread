@@ -18,6 +18,54 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'spreeder-alternatives',
+    title: 'Spreeder Alternatives: 5 Free Speed Readers (2026)',
+    description:
+      'Free Spreeder alternatives compared: browser RSVP readers, bionic tools and audio-synced speed reading. What each does best, PDF support and real costs.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'Spreeder alternatives in 2026: 5 free options',
+    label: 'Alternatives',
+    crumb: 'Spreeder alternatives',
+    blurb: 'Five free tools that cover what Spreeder does, and where each one beats it.',
+  },
+  {
+    slug: 'briskread-vs-spreeder',
+    title: 'BriskRead vs Spreeder: Which Speed Reader Fits You?',
+    description:
+      'BriskRead vs Spreeder side by side: reading modes, audio, PDF and EPUB support, training courses, privacy and price. An honest pick for each kind of reader.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'BriskRead vs Spreeder: an honest comparison',
+    label: 'Comparisons',
+    crumb: 'BriskRead vs Spreeder',
+    blurb: 'Training courses vs free dual-channel reading: who should pick which.',
+  },
+  {
+    slug: 'bionic-reading-alternatives',
+    title: 'Free Bionic Reading Alternatives (2026)',
+    description:
+      'Free alternatives to the Bionic Reading app: converters with no character limit, browser extensions and speed readers with a bionic mode. What the research says too.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'Free Bionic Reading alternatives in 2026',
+    label: 'Alternatives',
+    crumb: 'Bionic Reading alternatives',
+    blurb: 'Bold-prefix reading without a character cap or subscription, plus what the evidence says.',
+  },
+  {
+    slug: 'accelareader-alternatives',
+    title: 'AccelaReader Alternatives: Free RSVP Readers (2026)',
+    description:
+      'AccelaReader alternatives for free RSVP speed reading: tools that add PDF import, audio, saved progress and more reading modes. Compared by job, not hype.',
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    h1: 'AccelaReader alternatives: free RSVP readers compared',
+    label: 'Alternatives',
+    crumb: 'AccelaReader alternatives',
+    blurb: 'When paste-and-flash is not enough: RSVP readers with PDFs, audio and resume.',
+  },
+  {
     slug: 'free-online-speed-reader',
     title: 'Free Online Speed Reader, No Signup',
     description:

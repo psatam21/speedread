@@ -1,0 +1,92 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'What is the best free alternative to Spreeder?',
+    a: 'For free RSVP reading with PDFs and audio, BriskRead is the closest match: RSVP, Focus, Flow, Bionic and Page modes, local PDF/EPUB import and optional Audio Sync, all free with no account. If you only need to paste text and flash it, AccelaReader is simpler.',
+  },
+  {
+    q: 'Is Spreeder free?',
+    a: 'Spreeder has a free tier with its basic RSVP reader. Training courses and extra features sit behind a paid upgrade, and third-party listings disagree on the current price, so check spreeder.com before you buy.',
+  },
+  {
+    q: 'Does any Spreeder alternative read PDFs?',
+    a: 'Yes. BriskRead opens PDF and EPUB files directly in the browser without uploading them for storage. Many paste-only RSVP sites need you to copy the text out first.',
+  },
+  {
+    q: 'Can a speed reader train me like a course?',
+    a: 'Only partly. Spreeder bundles structured lessons; free tools mostly give you the reader and a WPM control. Pair a free reader with a reading speed test every week to track real progress.',
+  },
+];
+---
+
+<BlogPost slug="spreeder-alternatives" faqs={faqs} related={['briskread-vs-spreeder', 'accelareader-alternatives', 'best-online-speed-readers']}>
+  <div class="tldr" role="note" aria-label="Key takeaways">
+    <p class="tldr-label">TL;DR</p>
+    <ul>
+      <li>Spreeder is a well-known RSVP trainer with a free tier and paid courses (as of November 2026).</li>
+      <li>Best free all-rounder: <a href="/">BriskRead</a>, with six reading modes, local PDF/EPUB and synced audio.</li>
+      <li>Simplest paste-and-flash: AccelaReader.</li>
+      <li>Want bold-prefix reading instead of RSVP: a <a href="/bionic-reading">bionic reading converter</a>.</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    People look for a Spreeder alternative for three reasons: they hit the paywall, they want to read files rather than pasted text, or RSVP alone tires their eyes. Each reason points to a different tool.
+  </p>
+
+  <h2>Spreeder alternatives at a glance</h2>
+  <p>Details as of November 2026. Competitor plans change, so confirm on each site.</p>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Tool</th><th>Best for</th><th>PDF / EPUB</th><th>Audio</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>BriskRead</strong></td><td>Free RSVP plus other modes</td><td>Yes, local</td><td>Audio Sync (browser voices)</td><td>Free, ad-supported</td></tr>
+      <tr><td>AccelaReader</td><td>Quick paste-and-flash</td><td>No (paste text)</td><td>No</td><td>Free</td></tr>
+      <tr><td>Readsy</td><td>Spritz-style single-word display</td><td>Check site</td><td>No</td><td>Free</td></tr>
+      <tr><td>Bionic Reading app</td><td>Bold-prefix reading</td><td>Paid tiers</td><td>No</td><td>Free tier with a character cap; paid plans</td></tr>
+      <tr><td>Spreed (Chrome extension)</td><td>RSVP on any web page</td><td>No</td><td>No</td><td>Free tier</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1. BriskRead: best free all-round Spreeder alternative</h2>
+  <p>
+    BriskRead covers the core Spreeder job, RSVP at a WPM you choose, and adds what free tools usually skip. You can open a PDF or EPUB straight in the browser. You can switch to Focus, Flow, Bionic or Page mode when a passage needs context. Audio Sync reads each word aloud as it flashes, so eyes and ears follow one stream.
+  </p>
+  <p>
+    What it lacks: structured lessons. There is no course. Use the <a href="/reading-speed-test">reading speed test</a> to measure progress instead.
+  </p>
+
+  <h2>2. AccelaReader: simplest free RSVP</h2>
+  <p>
+    AccelaReader, from Iris Reading, does one thing: paste text, pick a speed, press play. It is fine for a short article. It has no file import, no saved progress and no audio.
+  </p>
+
+  <h2>3. Readsy: Spritz-style reading</h2>
+  <p>
+    Readsy uses Spritz's display, which centres each word on a highlighted letter. Good if you like that layout. It has few controls beyond speed.
+  </p>
+
+  <h2>4. Bionic Reading: if RSVP tires your eyes</h2>
+  <p>
+    Bionic Reading bolds the start of each word and leaves the page intact. Its free tier caps text conversion by characters. BriskRead's <a href="/bionic-reading">bionic converter</a> does the same bolding free with no cap.
+  </p>
+
+  <h2>5. Spreed extension: RSVP on any page</h2>
+  <p>
+    Spreed runs RSVP over selected text on a web page. Handy for articles. The <a href="/extension">BriskRead extension</a> does the same and adds read-aloud and bionic mode on the live page.
+  </p>
+
+  <h2>When Spreeder is still the right pick</h2>
+  <ul>
+    <li>You want guided lessons and drills, not just a reader.</li>
+    <li>You prefer a native app on several devices with one account.</li>
+  </ul>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/#importer-card">Try BriskRead free</a>
+    <a class="btn btn-secondary" href="/blog/briskread-vs-spreeder">BriskRead vs Spreeder</a>
+  </p>
+</BlogPost>

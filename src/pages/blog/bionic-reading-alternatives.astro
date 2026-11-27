@@ -1,0 +1,71 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'Is there a free alternative to the Bionic Reading app?',
+    a: 'Yes. BriskRead’s bionic reading converter bolds word prefixes for free with no character cap and no signup, and the BriskRead Chrome extension applies bionic formatting to the web page you are on.',
+  },
+  {
+    q: 'Does bionic reading actually make you read faster?',
+    a: 'The evidence is weak. Controlled studies so far have not found a reliable speed or comprehension gain for typical readers. Some people simply find it more comfortable, so try it on your own text and measure with a reading speed test.',
+  },
+  {
+    q: 'What is the Bionic Reading free tier limit?',
+    a: 'As of November 2026, the official free tier caps text conversion at 2,000 characters; website conversion is listed as unlimited. Paid plans remove other limits. Check bionic-reading.com for current terms.',
+  },
+];
+---
+
+<BlogPost slug="bionic-reading-alternatives" faqs={faqs} related={['best-online-speed-readers', 'rsvp-reading-explained', 'how-to-speed-read-online']}>
+  <div class="tldr" role="note" aria-label="Key takeaways">
+    <p class="tldr-label">TL;DR</p>
+    <ul>
+      <li>Bionic Reading® bolds the first letters of each word. The official app has a free tier with a 2,000-character text cap (as of November 2026).</li>
+      <li>Free, uncapped option: the <a href="/bionic-reading">BriskRead bionic converter</a>.</li>
+      <li>On live web pages: the <a href="/extension">BriskRead Chrome extension</a> (Alt+Shift+K).</li>
+      <li>Research does not show a reliable speed gain. Use it if it feels better, not because of a promise.</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    Bionic Reading is a trademarked method, but the idea, bolding word prefixes so the eye lands on them, is easy to copy. The question is which free tool does it with the fewest limits.
+  </p>
+
+  <h2>Free bionic reading tools compared</h2>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Tool</th><th>Where it works</th><th>Limit</th><th>Extras</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>BriskRead converter</strong></td><td>Paste text or open a PDF/EPUB</td><td>None</td><td>Switch to RSVP or audio in one click</td></tr>
+      <tr><td><strong>BriskRead extension</strong></td><td>Any web page</td><td>None</td><td>Read-aloud with highlighting, RSVP</td></tr>
+      <tr><td>Bionic Reading app (free tier)</td><td>App and web</td><td>2,000 characters for text</td><td>Official fixation and saccade settings on paid tiers</td></tr>
+      <tr><td>Other browser extensions</td><td>Web pages</td><td>Varies</td><td>Usually bolding only</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What the research says</h2>
+  <p>
+    The pitch is that bold prefixes guide the eye. Independent tests have not backed up big speed claims; most readers read at about the same speed with similar comprehension. Some readers, including some with ADHD or dyslexia, report it feels easier. That is a comfort benefit, and it is worth testing on yourself.
+  </p>
+  <p>
+    A simple test: take the <a href="/reading-speed-test">reading speed test</a> once with normal text and once with bionic text, on different passages, and compare both speed and quiz score.
+  </p>
+
+  <h2>When the official app is worth paying for</h2>
+  <ul>
+    <li>You want the official algorithm with fine control over fixation strength.</li>
+    <li>You read mostly on iPhone or iPad inside the app.</li>
+  </ul>
+
+  <h2>Try it free</h2>
+  <p>
+    Open the <a href="/bionic-reading#converter">bionic converter</a>, paste a page of text and read it. If bolding does not help, try <a href="/rsvp-reader">RSVP</a> or Focus mode instead. Different people suit different modes.
+  </p>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/bionic-reading#converter">Open the free bionic converter</a>
+    <a class="btn btn-secondary" href="/extension">Get the Chrome extension</a>
+  </p>
+</BlogPost>

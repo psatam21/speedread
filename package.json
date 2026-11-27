@@ -16,7 +16,8 @@
     "ext:icons": "node scripts/generate-extension-icons.mjs",
     "ext:pack": "node scripts/package-extension.mjs",
     "ext:test": "node scripts/test-extension-core.mjs && node --test scripts/test-extension.mjs",
-    "ext:assets": "node scripts/extension-store-assets.mjs"
+    "ext:assets": "node scripts/extension-store-assets.mjs",
+    "indexnow": "node scripts/indexnow-ping.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

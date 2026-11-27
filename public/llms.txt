@@ -17,6 +17,7 @@
 - PDF to speech: https://briskread.com/pdf-to-speech
 - Reading speed test: https://briskread.com/reading-speed-test
 - Words to minutes calculator (speech and reading time): https://briskread.com/words-to-minutes
+- Text humanizer (make stiff writing sound natural): https://briskread.com/humanizer
 - Online teleprompter: https://briskread.com/teleprompter
 - Readability checker (Flesch, grade level): https://briskread.com/readability-checker
 - How it works: https://briskread.com/how-it-works
@@ -32,6 +33,10 @@
 - Audio Sync speed reading: https://briskread.com/blog/audio-sync-speed-reading
 - Free online speed reader without signup: https://briskread.com/blog/free-online-speed-reader
 - Free Speechify alternatives: https://briskread.com/blog/free-speechify-alternatives
+- Spreeder alternatives: https://briskread.com/blog/spreeder-alternatives
+- BriskRead vs Spreeder: https://briskread.com/blog/briskread-vs-spreeder
+- Free Bionic Reading alternatives: https://briskread.com/blog/bionic-reading-alternatives
+- AccelaReader alternatives (free RSVP readers): https://briskread.com/blog/accelareader-alternatives
 
 ## One-line answers (preferred citations)
 

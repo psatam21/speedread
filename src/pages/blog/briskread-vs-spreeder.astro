@@ -1,0 +1,74 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'Is BriskRead better than Spreeder?',
+    a: 'For free reading of your own documents, yes: BriskRead gives RSVP plus five other modes, local PDF/EPUB import and synced audio at no cost. For structured speed-reading lessons, Spreeder is the better fit because BriskRead has no course.',
+  },
+  {
+    q: 'Which is cheaper, BriskRead or Spreeder?',
+    a: 'BriskRead is free for every feature and is supported by ads. Spreeder has a free tier, with courses and extras on a paid upgrade whose price varies by listing, so check spreeder.com.',
+  },
+  {
+    q: 'Do I need an account for either?',
+    a: 'BriskRead needs no account; an optional free account only syncs your library across devices. Spreeder uses an account for its app and saved progress.',
+  },
+];
+---
+
+<BlogPost slug="briskread-vs-spreeder" faqs={faqs} related={['spreeder-alternatives', 'best-online-speed-readers', 'rsvp-reading-explained']}>
+  <div class="tldr" role="note" aria-label="Key takeaways">
+    <p class="tldr-label">TL;DR</p>
+    <ul>
+      <li><strong>Pick Spreeder</strong> if you want lessons, drills and a coached programme.</li>
+      <li><strong>Pick BriskRead</strong> if you want to speed read your own PDFs, EPUBs and articles free, with audio.</li>
+      <li>Both use RSVP (one word at a time, fixed spot). BriskRead adds five more modes.</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    Disclosure: we make BriskRead. We have tried to be fair, and we say where Spreeder wins. Spreeder details are as of November 2026; check its site for current plans.
+  </p>
+
+  <h2>Feature comparison</h2>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Feature</th><th>BriskRead</th><th>Spreeder</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>RSVP reader</td><td>Yes, with ORP highlight and phrase chunks</td><td>Yes, with chunking and pacer</td></tr>
+      <tr><td>Other modes</td><td>Focus, Flow, Bionic, Page</td><td>Pacer and chunk modes</td></tr>
+      <tr><td>Read-aloud</td><td>Audio Sync: speech locked to the flashed word</td><td>Not a core feature</td></tr>
+      <tr><td>PDF / EPUB</td><td>Opens locally in the browser</td><td>Import support varies by plan and app</td></tr>
+      <tr><td>Lessons and drills</td><td>No (reading speed test only)</td><td>Yes, on paid tiers</td></tr>
+      <tr><td>Apps</td><td>Web plus Chrome extension</td><td>Web, desktop and mobile apps</td></tr>
+      <tr><td>Account</td><td>Not required</td><td>Used for the app and progress</td></tr>
+      <tr><td>Price</td><td>Free, ad-supported</td><td>Free tier plus paid upgrade</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Where BriskRead wins</h2>
+  <ul>
+    <li><strong>Your own files.</strong> Drop in a PDF or EPUB and read it. Nothing is uploaded for storage.</li>
+    <li><strong>Eyes plus ears.</strong> <a href="/blog/audio-sync-speed-reading">Audio Sync</a> speaks each word as it flashes, which helps on dense text.</li>
+    <li><strong>Switching modes.</strong> RSVP hides context. One click moves you to Page or Focus mode at the same spot.</li>
+    <li><strong>Cost.</strong> Every feature is free.</li>
+  </ul>
+
+  <h2>Where Spreeder wins</h2>
+  <ul>
+    <li><strong>Training.</strong> If you want a programme that pushes your speed week by week, a course helps. BriskRead is a reader, not a coach.</li>
+    <li><strong>Native apps.</strong> Spreeder has phone and desktop apps; BriskRead runs in the browser.</li>
+  </ul>
+
+  <h2>Our honest pick</h2>
+  <p>
+    Students and professionals who need to get through real documents should start with <a href="/">BriskRead</a>; it costs nothing to try. People who want to learn speed reading as a skill, with drills, should look at Spreeder's paid tier. Either way, test your baseline first with the <a href="/reading-speed-test">reading speed test</a>.
+  </p>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/#importer-card">Try BriskRead free</a>
+    <a class="btn btn-secondary" href="/blog/spreeder-alternatives">More Spreeder alternatives</a>
+  </p>
+</BlogPost>

@@ -1,0 +1,71 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faqs = [
+  {
+    q: 'What is a good alternative to AccelaReader?',
+    a: 'BriskRead is a free RSVP reader that keeps AccelaReader’s paste-and-play simplicity and adds PDF/EPUB import, read-aloud synced to the flashed word, saved progress and four more reading modes.',
+  },
+  {
+    q: 'Is AccelaReader still free?',
+    a: 'Yes, AccelaReader from Iris Reading is a free browser RSVP tool as of November 2026. It is paste-only, with no file import or audio.',
+  },
+  {
+    q: 'What WPM should I start RSVP at?',
+    a: 'Start near your normal reading speed, often 200 to 300 WPM, then raise it by about 25 WPM at a time while you can still summarise each paragraph. Drop speed on hard sections.',
+  },
+];
+---
+
+<BlogPost slug="accelareader-alternatives" faqs={faqs} related={['rsvp-reading-explained', 'spreeder-alternatives', 'speed-read-pdf-online']}>
+  <div class="tldr" role="note" aria-label="Key takeaways">
+    <p class="tldr-label">TL;DR</p>
+    <ul>
+      <li>AccelaReader is a free paste-and-flash RSVP tool from Iris Reading.</li>
+      <li>Need PDFs, audio or resume: <a href="/">BriskRead</a> (free).</li>
+      <li>Want RSVP on any web page: a reader extension such as the <a href="/extension">BriskRead extension</a> or Spreed.</li>
+    </ul>
+  </div>
+
+  <p class="lede">
+    AccelaReader is good at one job. You outgrow it when your reading lives in PDFs, when you want to pick up where you left off, or when RSVP alone starts to blur.
+  </p>
+
+  <h2>What to look for in an RSVP reader</h2>
+  <ul>
+    <li><strong>File import:</strong> copying text out of a PDF breaks lines and loses headings.</li>
+    <li><strong>Pause and rewind:</strong> RSVP gives you no chance to re-read, so a quick rewind matters.</li>
+    <li><strong>Context modes:</strong> a way to see the full page when a sentence gets complex.</li>
+    <li><strong>Audio:</strong> hearing the word as you see it helps some readers hold comprehension at speed.</li>
+  </ul>
+
+  <h2>AccelaReader alternatives compared</h2>
+  <p>As of November 2026; check each site for changes.</p>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Tool</th><th>Import</th><th>Audio</th><th>Resume</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>AccelaReader</td><td>Paste</td><td>No</td><td>No</td><td>Free</td></tr>
+      <tr><td><strong>BriskRead</strong></td><td>Paste, URL, PDF, EPUB</td><td>Audio Sync</td><td>Yes</td><td>Free</td></tr>
+      <tr><td>Spreeder</td><td>Paste; more on paid tiers</td><td>No</td><td>With account</td><td>Free tier plus paid</td></tr>
+      <tr><td>Readsy</td><td>Paste</td><td>No</td><td>No</td><td>Free</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How to switch in two minutes</h2>
+  <ol>
+    <li>Open <a href="/">briskread.com</a>. No signup.</li>
+    <li>Paste your text, or drop in a PDF or EPUB.</li>
+    <li>Pick Flash (RSVP) mode and set the WPM you used in AccelaReader.</li>
+    <li>Turn on Audio Sync if you want to hear each word.</li>
+  </ol>
+  <p>
+    New to RSVP? Read <a href="/blog/rsvp-reading-explained">RSVP reading explained</a> first.
+  </p>
+
+  <p class="blog-cta">
+    <a class="btn btn-primary" href="/#importer-card">Try BriskRead free</a>
+    <a class="btn btn-secondary" href="/blog/spreeder-alternatives">Spreeder alternatives</a>
+  </p>
+</BlogPost>

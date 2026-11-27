@@ -3,13 +3,18 @@
 ## Current state
 **Goal:** Grow organic search traffic to briskread.com, a free, ad-supported online speed reader (Astro 7 static site on Vercel), monetize with AdSense, and redesign it to feel clearly premium.
 **Deadline:** none
-**Where we are:** 2026-10-19: SEO + perf overhaul and three tools (/words-to-minutes, /teleprompter, /readability-checker) plus AdSense privacy disclosures are DEPLOYED and live-verified; master and GitHub = production (5476e85). Chrome extension 2.0.0 is committed on `seo-overhaul` (a5eb8d7 + follow-up) and store-ready: 20 e2e tests green, including the shipped build under a real activeTab grant; store package, images and publishing guide in chrome-extension/store/. The /privacy extension section is rewritten (committed, live on next deploy). Left for Prathamesh: register, pay and submit in the CWS dashboard; a 10-minute manual check of real shortcuts and audio (QA.md). Next: Prathamesh picks a redesign direction (A Paper and Pen, B Midnight Stage, C Instrument; refs in scratchpad refero/).
+**Where we are:** 2026-11-28: /humanizer repositioned as a "make stiff writing sound natural" editor (detector-score strip, Turnitin/Winnowing copy and "bypass" wording removed). Four comparison/alternative posts live (spreeder-alternatives, briskread-vs-spreeder, bionic-reading-alternatives, accelareader-alternatives). ads.txt now generated from PUBLIC_ADSENSE_CLIENT_ID; Bing meta tag via PUBLIC_BING_SITE_VERIFICATION; IndexNow key file + `npm run indexnow` (run after each deploy). Next: Prathamesh signs up for AdSense and Bing Webmaster Tools; then reviews pages and more comparison pages.
 **Open questions:**
-- AdSense: Prathamesh must sign up at adsense.google.com, then share the ca-pub ID so PUBLIC_ADSENSE_CLIENT_ID and ads.txt can be set; enable Google's CMP (Privacy & messaging) for EEA/UK.
-- Homepage testimonials (Priya M., Marcus B., etc.) look like placeholders; if not real users they are an FTC fake-review risk.
-- Defer GA4 until after load? Content gaps: thin tool pages, no named competitor list, no author bio.
+- AdSense: Prathamesh signs up at adsense.google.com, sets PUBLIC_ADSENSE_CLIENT_ID (+ SLOT_TOP/MID after approval) in Vercel, redeploys; ads.txt follows automatically. Enable Google's CMP for EEA/UK.
+- Bing: import site from Search Console in Bing Webmaster Tools (no code needed).
+- Local OneDrive checkout: OneDrive's sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-11-28 - AI-search playbook adopted minus link schemes; humanizer repositioned; testimonials kept
+**Decided:** (Prathamesh's call) Follow the Reddit "GEO" playbook: question pages, Bing indexing, listicle/review/comparison/alternative posts. Claude skipped link swaps and paid mentions. Humanizer copy no longer mentions detectors, Turnitin or bypassing. Homepage testimonials stay (Prathamesh: "not a point"). Ads: manual units only, auto ads off, for few ads.
+**Why:** Reciprocal and unlabelled paid links are Google link spam, a risk for a domain seeking AdSense. Detector-bypass marketing conflicts with AdSense policy on enabling dishonest behaviour. Comparison posts state competitor details "as of November 2026" because third-party pricing sources conflict.
+**Consequence:** New comparison posts must include a disclosure, a dated competitor caveat and a section where the competitor wins. Any paid mention must carry rel="sponsored". Testimonial risk (FTC fake-review rule) remains Prathamesh's accepted risk.
+
 ### 2026-10-19 - Redesign direction A (Paper and Pen) chosen; phase 1 shipped
 **Decided:** (Prathamesh's call) Direction A: cream paper #f6f2e9, ink #1e1b16, red pen #a3290f (dark #ff8a6b), highlighter wash #ffee9e; Newsreader (display/serif), Hanken Grotesk (UI), Geist Mono (labels); square-ish radii; no aurora, glass, glow or spinning rings. The reader stage and the "three ways in" band stay dark ink in both themes. Phase 1 (tokens, header/footer, homepage hero, serif blog body) went live via another session's commit c828c4d before review.
 **Why:** Serif column suits SEO/blog pages; light pages carry ads better; the highlighter is the signature that separates it from ElevenReader's newsprint look. All text pairs checked at >= 4.5:1.
