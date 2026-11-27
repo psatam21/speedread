@@ -5,6 +5,7 @@
 **Deadline:** none
 **Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
 **Open questions:**
+- Extension 2.0.1 owed after 2.0.0 is approved: master has the speech-rate cap for Google network voices (silent above rate 2.0). Bump version, ext:test (EXT_CHANNEL=msedge), ext:pack, upload.
 - Chrome Web Store: extension 2.0.0 submitted for review 2026-11-28 under publisher "BriskRead" (non-trader). On approval: swap /extension install steps for an Add to Chrome button with the listing URL, deploy, npm run indexnow.
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
