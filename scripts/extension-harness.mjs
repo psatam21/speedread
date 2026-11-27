@@ -83,7 +83,9 @@ export async function prepareExtension() {
 
 export async function launch({ extDir, profileDir, headless = true, viewport = { width: 1280, height: 800 }, deviceScaleFactor = 1, args = [] }) {
   const ctx = await chromium.launchPersistentContext(profileDir, {
-    channel: 'chromium', // new headless mode, which supports extensions
+    // new headless mode, which supports extensions. EXT_CHANNEL=msedge runs on installed Edge
+    // when Playwright's bundled Chromium cannot start on the machine.
+    channel: process.env.EXT_CHANNEL || 'chromium',
     headless,
     viewport,
     deviceScaleFactor,

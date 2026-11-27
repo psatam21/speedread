@@ -62,7 +62,14 @@ function extractArticleInPage() {
   let best = null;
   let bestScore = 0;
   for (const el of candidates) {
-    if (el.querySelector('article, main')) continue; // prefer the innermost container
+    // Prefer the innermost container, but only when the nested article/main holds most of
+    // the text. Docs and listing pages wrap small <article> cards inside a large <main>.
+    const nested = Array.from(el.querySelectorAll('article, main'));
+    if (nested.length) {
+      const own = (el.innerText || '').length || 1;
+      const inner = Math.max(...nested.map((n) => (n.innerText || '').length));
+      if (inner / own >= 0.6) continue;
+    }
     const s = scoreNode(el);
     if (s > bestScore) {
       bestScore = s;
