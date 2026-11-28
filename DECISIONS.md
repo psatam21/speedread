@@ -5,13 +5,18 @@
 **Deadline:** none
 **Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
 **Open questions:**
-- Extension 2.0.1 owed after 2.0.0 is approved: master has the speech-rate cap for Google network voices (silent above rate 2.0). Bump version, ext:test (EXT_CHANNEL=msedge), ext:pack, upload.
+- Extension 2.0.1 owed after 2.0.0 is approved: master has the speech-rate cap for Google network voices (silent above rate 2.0). Also port the site's Audio Sync logic (voice ranking, per-syllable speed learning, word timing for voices without boundaries). Bump version, ext:test (EXT_CHANNEL=msedge), ext:pack, upload.
 - Chrome Web Store: extension 2.0.0 submitted for review 2026-11-28 under publisher "BriskRead" (non-trader). On approval: swap /extension install steps for an Add to Chrome button with the listing URL, deploy, npm run indexnow.
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-11-28 - Audio Sync word timing: exact where the voice reports words, estimated elsewhere
+**Decided:** All six modes (Flash, Focus, Phrase, Flow, Bionic, Page) mark the spoken word; Bionic and Page now render one span per word. Voices that send word-boundary events drive the display directly (measured: 100% of words within 21ms of the voice in every mode, Microsoft Mark, Chrome). Google network voices send none, so word times are estimated from syllables and punctuation pauses, with the voice's speed learned per syllable and sentence-sized chunks (120 chars) that re-sync at each end. Measured: median ~20-150ms, worst ~0.65s.
+**Why:** Prathamesh asked for every mode to show the word at the right time. Bionic and Page showed no spoken word at all, a replay queue let text fall behind, and Focus re-measured every word per step (lag on long texts). Words-per-minute learning was rejected: too noisy between chunks of long vs short words.
+**Consequence:** Google-voice sync can't be exact without boundary events; it is the reason those voices rank last. Timing model lives in public/reader-core.js (ttsWordWeights, ttsChunkPlan, updateTTSUnitMs); refit the weights if a new default voice is chosen.
+
 ### 2026-11-28 - Audio Sync: reliable voices first, speech capped at 1.6x, 6-voice English list
 **Decided:** (Prathamesh's call: "keep a limited number of voices") Audio Sync defaults to Edge Natural, then Apple Enhanced, then device voices (Windows Chrome: Microsoft Mark); Google network voices rank last. The voice menu shows at most 6 English voices. Speech rate is capped at 1.6x (~240 wpm); above that the visuals slow to the voice.
 **Why:** Google's network voices (the old Chrome default) sounded like "blabbering in a different language" at 2x+, never start above 2.0, send no word-boundary events, and drop chunks at random. Device voices start in ~0.1s and report word timing. Rejected: keeping Google as default with fixes only (still flaky and garbled at speed).

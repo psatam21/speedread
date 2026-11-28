@@ -646,6 +646,16 @@ textarea:focus-visible {
   padding-left: 8px;
 }
 
+/* Bionic / Page: the word being read or spoken gets the highlighter */
+.sync-word { cursor: pointer; border-radius: 2px; }
+.sync-word.is-current {
+  background: var(--color-wash);
+  color: #1e1b16;
+  box-shadow: 0 0 0 2px var(--color-wash);
+}
+.sync-word.is-current .bionic-fixation,
+.sync-word.is-current .bionic-saccade { color: #1e1b16; opacity: 1; }
+
 .focus-word {
   display: inline-block;
   border-radius: var(--radius-xs);

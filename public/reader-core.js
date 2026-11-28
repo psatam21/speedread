@@ -65,8 +65,12 @@
         slice.lastIndexOf('. '), slice.lastIndexOf('! '),
         slice.lastIndexOf('? '), slice.lastIndexOf('\n')
       );
-      // Only honour a sentence break if it isn't so early that chunks get tiny.
-      let cut = sentenceEnd > maxLen * 0.4 ? sentenceEnd + 1 : slice.lastIndexOf(' ');
+      // Only honour a sentence break if it isn't so early that chunks get tiny. A long
+      // sentence breaks at a comma or semicolon (a natural pause) before any plain space.
+      const clauseEnd = Math.max(slice.lastIndexOf(', '), slice.lastIndexOf('; '), slice.lastIndexOf(': '));
+      let cut = sentenceEnd > maxLen * 0.4 ? sentenceEnd + 1
+        : clauseEnd > maxLen * 0.4 ? clauseEnd + 1
+        : slice.lastIndexOf(' ');
       if (cut <= 0) cut = maxLen; // ponytail: unbroken run longer than maxLen, hard split
 
       chunks.push({ text: text.slice(pos, pos + cut), offset: baseOffset + pos });
@@ -80,23 +84,52 @@
   const TTS_MAX_CLEAR_WPM = 240;
   const TTS_MAX_CLEAR_RATE = TTS_MAX_CLEAR_WPM / 150;
 
-  // Voices do not share one speed scale. Measured in Chrome (2026-11-28): Google US English
-  // speaks 189 wpm at rate 1.0 and 428 wpm at 1.6 (steeper than linear); Microsoft voices sit
-  // near 150 wpm per 1.0. `pace` is a voice's spoken wpm per rate unit divided by 150.
-  const initialTTSPace = (voice) =>
-    voice && voice.localService === false && /google/i.test(voice.name || '') ? 1.25 : 1;
+  // Relative speaking time of each word, in syllables, for voices that report no word timing.
+  // Fitted on 100 words of Microsoft Mark's own word timing (Chrome, 2026-11-28): each
+  // syllable ~120ms, plus ~50ms per word, ~200ms per digit read out, and pauses of ~650ms
+  // after a sentence and ~375ms after a comma or dash.
+  const ttsWordWeights = (words) => words.map((word) => {
+    const core = String(word).toLowerCase().replace(/[^a-z]/g, '');
+    const syllables = core ? Math.max(1, (core.replace(/e$/, '').match(/[aeiouy]+/g) || []).length) : 0;
+    const digits = (String(word).match(/\d/g) || []).length;
+    let pause = 0;
+    if (/[.!?]["')\]]*$/.test(word)) pause = 5.5;
+    else if (/[,;:\u2013\u2014]["')\]]*$/.test(word)) pause = 3.2;
+    return 0.4 + syllables + digits * 1.7 + pause;
+  });
 
-  // Rate that makes this voice speak at the target wpm (capped for clarity). Never above
+  // A voice's speed is learned as ms per weight unit at rate 1.0 ("unit"). Words/min was too
+  // noisy: a chunk of long words is slower than one of short words at the same voice speed.
+  // Starting guesses from Chrome on 2026-11-28: Microsoft Mark ~181ms; Google US English
+  // runs ~25% faster at the same rate. The silence before the first word is ~100ms.
+  const TTS_LEAD_MS = 100;
+  const initialTTSUnitMs = (voice) =>
+    voice && voice.localService === false && /google/i.test(voice.name || '') ? 145 : 181;
+
+  // Plan one chunk: the rate that makes it last exactly as long as its words take at the
+  // target wpm (capped for clarity), and when each word should appear. Never above rate
   // 2.0: Chrome's network voices silently never start past it.
-  const ttsRateFor = (wpm, pace = 1) =>
-    Math.min(2, Math.max(0.5, Math.min(wpm, TTS_MAX_CLEAR_WPM) / (150 * pace)));
+  const ttsChunkPlan = (words, wpm, unitMs) => {
+    const weights = ttsWordWeights(words);
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    const targetMs = (words.length * 60000) / Math.max(1, Math.min(wpm, TTS_MAX_CLEAR_WPM));
+    const rate = Math.min(2, Math.max(0.5, (total * unitMs) / targetMs));
+    const speechMs = (total * unitMs) / rate;
+    let acc = 0;
+    const starts = weights.map((w, i) => {
+      const at = i === 0 ? 0 : TTS_LEAD_MS + (acc / total) * speechMs;
+      acc += w;
+      return at;
+    });
+    return { rate, starts, speechMs, weightTotal: total };
+  };
 
-  // Learn a voice's real pace from a finished chunk, so the next chunk lands on the target.
+  // Learn a voice's real speed from a finished chunk, so the next chunk lands on target.
   // Short chunks are too noisy to trust; the blend keeps one odd chunk from swinging it.
-  const updateTTSPace = (pace, words, ms, rate) => {
-    if (!(words >= 4 && ms >= 1200 && rate > 0)) return pace;
-    const measured = (words / ms) * 60000 / (150 * rate);
-    return Math.min(3, Math.max(0.5, pace * 0.4 + measured * 0.6));
+  const updateTTSUnitMs = (unitMs, weightTotal, ms, rate) => {
+    if (!(weightTotal >= 8 && ms >= 1200 && rate > 0)) return unitMs;
+    const measured = (Math.max(0, ms - TTS_LEAD_MS) * rate) / weightTotal;
+    return Math.min(400, Math.max(60, unitMs * 0.4 + measured * 0.6));
   };
 
   // Rank voices for Audio Sync: reliability first, then quality.
@@ -137,11 +170,12 @@
     getPlaybackStart,
     getIndexFromPercent,
     chunkForTTS,
-    ttsRateFor,
     TTS_MAX_CLEAR_RATE,
     TTS_MAX_CLEAR_WPM,
-    initialTTSPace,
-    updateTTSPace,
+    ttsWordWeights,
+    initialTTSUnitMs,
+    ttsChunkPlan,
+    updateTTSUnitMs,
     voiceScore,
     curateVoices,
   };

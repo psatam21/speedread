@@ -9,9 +9,10 @@ const {
   getPlaybackStart,
   getIndexFromPercent,
   chunkForTTS,
-  ttsRateFor,
-  initialTTSPace,
-  updateTTSPace,
+  ttsWordWeights,
+  initialTTSUnitMs,
+  ttsChunkPlan,
+  updateTTSUnitMs,
   voiceScore,
   curateVoices,
 } = globalThis.BriskReadReaderCore;
@@ -50,26 +51,34 @@ assert.equal(chunkForTTS('hello world', 100)[0].offset, 100);
 // Short text stays a single chunk; empty text yields none.
 assert.equal(chunkForTTS('just a short line', 0, 180).length, 1);
 assert.deepEqual(chunkForTTS('   ', 0, 180), []);
+// A long sentence breaks at a comma, not mid-phrase.
+const longSentence = 'Somewhere out there, a small boat was trying to find the harbour, and the only thing guiding it home was a beam of light that no longer needed him.';
+assert.ok(chunkForTTS(longSentence, 0, 120)[0].text.endsWith('harbour,'));
 // A single unbroken run longer than the cap still terminates.
 assert.ok(chunkForTTS('x'.repeat(500), 0, 180).length >= 3);
 
 
-// Audio Sync speech is capped at a clear 240 wpm; it was blabber (and silent on Google voices) above.
-assert.equal(ttsRateFor(350), 1.6);
-assert.equal(ttsRateFor(150), 1);
-assert.equal(ttsRateFor(9000), 1.6);
-assert.equal(ttsRateFor(10), 0.5);
-// A voice that runs 25% fast gets a lower rate for the same wpm; never above 2.0.
-assert.equal(ttsRateFor(150, 1.25), 0.8);
-assert.equal(ttsRateFor(240, 0.5), 2);
-assert.equal(initialTTSPace({ name: 'Google US English', localService: false }), 1.25);
-assert.equal(initialTTSPace({ name: 'Microsoft Mark', localService: true }), 1);
-// Pace learning: Google at rate 1.6 measured 428 wpm (pace 1.78); the next rate slows it.
-const learned = updateTTSPace(1.25, 45, 45 / 428 * 60000, 1.6);
-assert.ok(learned > 1.5 && learned < 1.8, `learned pace ${learned}`);
-assert.ok(150 * learned * ttsRateFor(240, learned) <= 241);
+// Audio Sync chunk plan: the chunk lasts as long as its words take at the target wpm.
+const words = 'The keeper climbed the stairs at dusk, as he had every evening.'.split(' ');
+const plan = ttsChunkPlan(words, 200, 181);
+assert.ok(Math.abs(plan.speechMs + 100 - words.length * 300) < words.length * 300 * 0.1);
+assert.equal(plan.starts[0], 0);
+assert.ok(plan.starts.every((t, i) => i === 0 || t > plan.starts[i - 1]));
+// Capped at a clear 240 wpm, and never above rate 2.0 (Google voices go silent past it).
+assert.ok(ttsChunkPlan(words, 900, 181).rate <= ttsChunkPlan(words, 240, 181).rate + 1e-9);
+assert.equal(ttsChunkPlan(words, 240, 400).rate, 2);
+assert.equal(ttsChunkPlan(words, 20, 60).rate, 0.5);
+// A voice that runs fast (Google) gets a lower rate for the same text and wpm.
+assert.ok(initialTTSUnitMs({ name: 'Google US English', localService: false }) < initialTTSUnitMs({ name: 'Microsoft Mark', localService: true }));
+assert.ok(ttsChunkPlan(words, 200, 145).rate < plan.rate);
+// Learning: a chunk that took longer than planned raises the voice's unit time.
+const slower = updateTTSUnitMs(181, plan.weightTotal, (plan.speechMs + 100) * 1.3, plan.rate);
+assert.ok(slower > 181 && slower < 181 * 1.3);
 // Too-short chunks are ignored.
-assert.equal(updateTTSPace(1, 2, 500, 1), 1);
+assert.equal(updateTTSUnitMs(181, 3, 500, 1), 181);
+// Word weights: long words and sentence ends take longer.
+const wts = ttsWordWeights(['a', 'extraordinary', 'end.', 'next,']);
+assert.ok(wts[1] > wts[0] && wts[2] > ttsWordWeights(['end'])[0] && wts[3] > ttsWordWeights(['next'])[0]);
 
 // Voice ranking: reliable voices beat Google's network voices; non-English never listed.
 const V = (name, lang, localService = true) => ({ name, lang, localService });
