@@ -37,19 +37,17 @@ assert.equal(X.wordAt(starts, 6), 1);
 assert.equal(X.wordAt(starts, 8), 1); // on the newline: stays on the word before
 assert.equal(X.wordAt(starts, 99), 3);
 assert.equal(X.wordAt([], 3), 0);
-assert.equal(X.rateForWpm(150), 1);
-assert.equal(X.rateForWpm(9000), 3);
-// Network voices go silent above rate 2.0 in Chrome; local voices keep the full range.
-assert.equal(X.rateForWpm(350, { localService: false }), 2);
-assert.equal(X.rateForWpm(225, { localService: false }), 1.5);
-assert.equal(X.rateForWpm(350, { localService: true }), 350 / 150);
 
-// voices: natural cloud voices beat legacy robotic ones
-const natural = { name: 'Microsoft Aria Online (Natural) - English', lang: 'en-US', localService: false };
-const robotic = { name: 'Microsoft David - English', lang: 'en-US', localService: true };
-const spanish = { name: 'Google español', lang: 'es-ES', localService: false };
-assert.ok(X.voiceScore(natural) > X.voiceScore(robotic));
-assert.ok(X.voiceScore(spanish, 'es') > X.voiceScore(natural, 'es'));
+// voices: English pages use the site's curated list; other languages list their own voices first
+const curate = (vs, max) => vs.filter((v) => /^en/.test(v.lang)).slice(0, max);
+const mark = { name: 'Microsoft Mark', lang: 'en-US', localService: true };
+const esOnline = { name: 'Google español', lang: 'es-ES', localService: false };
+const esLocal = { name: 'Microsoft Helena', lang: 'es-ES', localService: true };
+assert.deepEqual(X.voiceList([esOnline, mark], 'en', curate), [mark]);
+assert.deepEqual(X.voiceList([esOnline, mark, esLocal], 'es', curate), [esLocal, esOnline, mark]);
+assert.equal(X.normalizeSettings({ orp: false }).orp, false);
+assert.equal(X.normalizeSettings({ view: 'mini' }).view, 'mini');
+assert.equal(X.normalizeSettings({ view: 'huge' }).view, 'full');
 
 // pages Chrome blocks, and PDFs
 for (const u of ['chrome://settings', 'https://chromewebstore.google.com/detail/x', 'https://chrome.google.com/webstore/x', 'edge://flags', 'view-source:https://a.com', '', undefined]) {

@@ -235,6 +235,14 @@ const HANDLERS = {
     await openReader(await chrome.tabs.get(msg.tabId), { article: msg.article || null });
     return { ok: true };
   },
+  // The reader's Save button: it already has the article, so no second extraction.
+  async SR_SAVE_ARTICLE(msg) {
+    const a = msg.article || {};
+    if (!String(a.text || '').trim() && !a.url) return { ok: false, error: 'Nothing to save on this page.' };
+    const { entry, list } = await srAddReadLater({ title: a.title, text: a.text, url: a.url });
+    await flashBadge(String(Math.min(list.length, 99)), '#5e6ad2');
+    return { ok: true, entry, count: list.length };
+  },
   async SR_SAVE_TAB(msg) {
     return saveReadLater(await chrome.tabs.get(msg.tabId));
   },

@@ -83,14 +83,22 @@ function extractArticleInPage() {
   clone.querySelectorAll(NOISE).forEach((n) => n.remove());
 
   // innerText of a detached clone ignores layout, so use textContent per block.
+  // Headings are kept even when short, and become the reader's Sections menu.
   const blocks = Array.from(clone.querySelectorAll('p, h1, h2, h3, h4, li, blockquote, pre'))
     .filter((el) => !el.parentElement?.closest('p, li, blockquote'))
-    .map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim())
-    .filter((t) => t.length > 20);
+    .map((el) => ({ heading: /^H[1-4]$/.test(el.tagName), text: (el.textContent || '').replace(/\s+/g, ' ').trim() }))
+    .filter((b) => b.text.length > 20 || (b.heading && b.text.length > 1));
 
-  let text = blocks.join('\n\n').trim();
-  if (text.length < 120) text = (root.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
-  return pack(text.slice(0, MAX_CHARS));
+  const sections = [];
+  let text = '';
+  for (const b of blocks) {
+    if (text) text += '\n\n';
+    if (b.heading) sections.push({ title: b.text.slice(0, 120), offset: text.length });
+    text += b.text;
+  }
+  if (text.length < 120) return pack((root.innerText || '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_CHARS));
+  text = text.slice(0, MAX_CHARS);
+  return pack(text, { sections: sections.filter((x) => x.offset < text.length).slice(0, 200) });
 }
 
 if (typeof globalThis !== 'undefined') globalThis.extractArticleInPage = extractArticleInPage;

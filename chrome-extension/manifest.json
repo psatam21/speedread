@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BriskRead: Speed Reader, Read Aloud & Bionic",
   "short_name": "BriskRead",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Speed read any page in place: flash words, read aloud with highlighting, bionic text, PDFs and AI summaries. Free.",
   "homepage_url": "https://briskread.com",
   "minimum_chrome_version": "116",

@@ -380,7 +380,7 @@ test('strict-CSP pages still get the fully styled reader', async () => {
     return { bg: wrap.backgroundColor, position: wrap.position, play: Math.round(play.width) };
   });
   assert.notEqual(look.bg, 'rgba(0, 0, 0, 0)');
-  assert.equal(look.position, 'fixed');
+  assert.equal(look.position, 'absolute'); // fills the host: full screen or the small window
   assert.equal(look.play, 48);
   await page.close();
 });
@@ -405,7 +405,9 @@ test('read aloud never freezes the reader (works, or falls back to silent readin
   }
   assert.equal(await ui(page).locator('[data-act="audio"]').getAttribute('aria-pressed'), 'true');
   const from = await position(page);
-  await ui(page).locator('.play').click(); // a click inside the page satisfies Chrome's user-activation rule for speech
+  // Listen starts reading when paused (the key press is the user activation Chrome needs for
+  // speech). If speech was refused, Play is the click that starts it.
+  if ((await ui(page).locator('.play').getAttribute('aria-label')) === 'Play') await ui(page).locator('.play').click();
   // Headless Chrome may have voices but no audio device; either way the words must keep moving.
   await page.waitForFunction(
     (start) => {

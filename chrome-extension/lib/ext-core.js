@@ -10,10 +10,13 @@
     audio: false,
     voice: '',
     ramp: true,
+    orp: true,
+    view: 'full',
   };
   const MODES = ['rsvp', 'focus', 'phrase', 'flow', 'bionic', 'standard'];
   const THEMES = ['dark', 'light', 'sepia'];
   const SIZES = ['s', 'm', 'l'];
+  const VIEWS = ['full', 'mini'];
   const WPM_MIN = 100;
   const WPM_MAX = 1200;
 
@@ -30,6 +33,8 @@
       audio: s.audio === true,
       voice: typeof s.voice === 'string' ? s.voice : '',
       ramp: s.ramp !== false,
+      orp: s.orp !== false,
+      view: VIEWS.includes(s.view) ? s.view : DEFAULT_SETTINGS.view,
     };
   };
 
@@ -77,32 +82,17 @@
   };
 
   /**
-   * Speech rate for a WPM. ~150 wpm is rate 1.0 for most voices (site uses the same).
-   * Chrome's network voices (localService === false) silently never start above 2.0,
-   * so pass the voice and those are capped; local voices keep the full range.
+   * The voice menu. English pages use the site's short list (`curate`, from reader-core:
+   * reliable installed voices first, Google's online voices last). Other languages list
+   * that language's voices first, installed before online, then the best English ones.
    */
-  const rateForWpm = (wpm, voice) => {
-    const rate = Math.min(3, Math.max(0.5, wpm / 150));
-    return voice && voice.localService === false ? Math.min(rate, 2) : rate;
-  };
-
-  /**
-   * Rank voices so natural/neural cloud voices win: Edge "Online (Natural)",
-   * Chrome's Google voices, macOS Enhanced/Premium. Mirrors the site's ranking.
-   */
-  const voiceScore = (voice, preferLang = 'en') => {
-    const name = voice.name || '';
-    const lang = (voice.lang || '').toLowerCase();
-    let score = 0;
-    if (lang.startsWith(preferLang.toLowerCase())) score += 100;
-    if (/natural/i.test(name)) score += 60;
-    if (/neural/i.test(name)) score += 45;
-    if (/enhanced|premium|siri/i.test(name)) score += 35;
-    if (/google/i.test(name)) score += 30;
-    if (/online\s*\(/i.test(name)) score += 20;
-    if (voice.localService === false) score += 12;
-    if (/microsoft (david|zira|mark)\b/i.test(name)) score -= 40;
-    return score;
+  const voiceList = (voices, lang, curate, max = 8) => {
+    const base = String(lang || 'en').slice(0, 2).toLowerCase();
+    if (base === 'en') return curate(voices, max);
+    const own = [...(voices || [])]
+      .filter((v) => String(v.lang || '').toLowerCase().startsWith(base))
+      .sort((a, b) => (b.localService !== false) - (a.localService !== false));
+    return [...own, ...curate(voices, max)].slice(0, max);
   };
 
   // Pages where Chrome never lets an extension run scripts.
@@ -128,6 +118,7 @@
     MODES,
     THEMES,
     SIZES,
+    VIEWS,
     WPM_MIN,
     WPM_MAX,
     clampWpm,
@@ -136,8 +127,7 @@
     bionicHead,
     wordStarts,
     wordAt,
-    rateForWpm,
-    voiceScore,
+    voiceList,
     isBlockedUrl,
     isPdfUrl,
     progressKey,
