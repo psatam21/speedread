@@ -1,21 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { CHROME_STORE_URL } from '../data/extension';
 
-const pageTitle = "Chrome Speed Reader Extension: Free RSVP | BriskRead";
-const pageDescription = "Free Chrome speed reader extension: RSVP-read any tab or selection in one click, with a read-later queue. No account needed. Loads in developer mode for now.";
+const pageTitle = "Chrome Speed Reader Extension: Free RSVP & Read Aloud | BriskRead";
+const pageDescription = "Free BriskRead Chrome extension: speed read any page in place, listen with words in sync, bionic text and PDFs. No account needed.";
 
 const faqs = [
   {
-    q: 'Does the BriskRead Chrome extension require an account?',
-    a: 'No. In-page RSVP reading, bionic formatting, read-aloud, and the read-later queue all work without signing in. An optional BriskRead account only syncs your library and stats across devices.',
+    q: 'Is the BriskRead Chrome extension free?',
+    a: 'Yes. Every reading mode, read aloud, bionic reading, PDFs and the read-later queue are free, with no account and no ads inside the extension.',
   },
   {
     q: 'Does the extension track my browsing history?',
-    a: 'No. The extension uses activeTab permission, which means it can only read the current page after you click the toolbar icon, use a keyboard shortcut, or pick a right-click menu item.',
+    a: 'No. It uses the activeTab permission, so it can only read the current page after you click the toolbar icon, press a shortcut or pick a right-click menu item. Page text stays in your browser.',
   },
   {
-    q: 'What are the keyboard shortcuts for the extension?',
-    a: 'Press Alt+Shift+S to speed-read the current page or selection, and Alt+Shift+K to toggle bionic reading on the live page.',
+    q: 'What are the keyboard shortcuts?',
+    a: 'Alt+Shift+S speed reads the page or your selection, Alt+Shift+K turns bionic reading on the page on or off, and Alt+Shift+L saves the page to read later. Inside the reader: Space plays, A listens, S saves, M switches to a small window, 1 to 6 change modes and Esc closes.',
+  },
+  {
+    q: 'Can I keep using the page while I read?',
+    a: 'Yes. Press M or the window button to shrink the reader into a small window in the corner. The page underneath stays scrollable and clickable.',
   },
 ];
 const faqSchema = {
@@ -36,53 +41,39 @@ const faqSchema = {
       <div class="glass content-card">
         <h1>BriskRead speed reader for Chrome</h1>
         <p class="lede">
-          Extract any article into the BriskRead workspace in one click, free. Sign in with a BriskRead account only if you want your library and progress synced across devices.
+          Speed read any web page right where you are, listen with the words in sync, or turn the page bionic. Free, no account.
         </p>
 
         <div class="actions">
-          <a class="btn btn-primary" href="#install">Install (developer mode)</a>
-          <a class="btn btn-secondary" href="/">Open web app</a>
-          <a class="btn btn-secondary" href="/account">Account</a>
+          <a class="btn btn-primary" href={CHROME_STORE_URL} target="_blank" rel="noopener">Add to Chrome, it's free</a>
+          <a class="btn btn-secondary" href="/">Open the web app</a>
         </div>
 
-        <h2>How the extension behaves</h2>
+        <h2>What it does</h2>
         <ul>
-          <li><strong>Right-click selected text or a page:</strong> opens a private RSVP popup right away. You stay on the current tab.</li>
-          <li><strong>Speed read this page:</strong> extracts the page and opens the same local reader.</li>
-          <li><strong>Open BriskRead app:</strong> opens the full website for files, OCR, <a href="/bionic-reading">bionic reading</a>, <a href="/pdf-to-speech">PDF to speech</a> and AI.</li>
-          <li><strong>Options:</strong> developer endpoint settings. Normal users can leave the defaults unchanged.</li>
+          <li><strong>Six ways to read in place:</strong> Flash, Focus, Phrase, Flow, Bionic and Page, over the article you are on. No copy and paste, no new tab.</li>
+          <li><strong>Listen:</strong> reads the page aloud with the word on screen following the voice, using the voices already on your computer.</li>
+          <li><strong>Small window:</strong> shrink the reader into the corner and keep using the page.</li>
+          <li><strong>Bionic on the live page:</strong> bolds word openings across the whole page, and restores it exactly when you turn it off. Also on the web: <a href="/bionic-reading">bionic reading</a>.</li>
+          <li><strong>PDFs:</strong> open a PDF in Chrome and press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. For files on your computer, try <a href="/pdf-to-speech">PDF to speech</a>.</li>
+          <li><strong>Read later and sections:</strong> save pages to a queue, pick up where you stopped, and jump to any heading.</li>
         </ul>
 
-        <h2 id="install">Install in Developer mode</h2>
+        <h2 id="install">Install</h2>
         <ol class="steps">
-          <li>Download the release zip from the project release folder, or clone the repo and open <code>chrome-extension/</code>.</li>
-          <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
-          <li>Click <strong>Load unpacked</strong> and select the <code>chrome-extension</code> directory (unzipped, with <code>manifest.json</code> at the root).</li>
-          <li>Pin BriskRead. Optional: right-click a page, select <strong>Speed read this page</strong>, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.</li>
-        </ol>
-
-        <h2>Install from the Chrome Web Store</h2>
-        <ol class="steps">
-          <li>Open this page and choose <strong>Install from Chrome Web Store</strong> once the public listing is live.</li>
-          <li>Chrome handles installation and future updates automatically.</li>
-        </ol>
-        <p class="muted">The Store button will appear here after Chrome approves the listing. Until then, use Developer mode above.</p>
-
-        <h2>Optional sign-in for sync</h2>
-        <ol class="steps">
-          <li>Create or sign in to your free BriskRead account on the <a href="/account">Account</a> page.</li>
-          <li>Open the extension popup and use the same email to keep reading progress connected.</li>
-          <li>No account? Everything still works and stays on that device.</li>
+          <li>Open the <a href={CHROME_STORE_URL} target="_blank" rel="noopener">BriskRead listing on the Chrome Web Store</a> and click <strong>Add to Chrome</strong>.</li>
+          <li>Pin BriskRead from the puzzle-piece menu so it sits in your toolbar.</li>
+          <li>On any article, click the icon or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Chrome updates the extension for you.</li>
         </ol>
 
         <h2>What we access</h2>
         <ul>
-          <li><strong>Active tab</strong>: only when you click Speed read or use the context menu, to extract article text.</li>
-          <li><strong>BriskRead</strong>: only if you sign in, to sync your library and totals across devices.</li>
-          <li><strong>Storage</strong>: your settings stay on your machine in extension storage.</li>
+          <li><strong>The current tab</strong>, only when you ask it to read, save or go bionic.</li>
+          <li><strong>Storage on your device</strong> for settings, reading positions and the read-later queue.</li>
+          <li><strong>Google's Gemini API</strong>, only if you add your own key and press Summarise or Ask.</li>
         </ul>
         <p class="muted">
-          Full policy: <a href="/privacy">Privacy Policy</a>. We do not sell browsing history.
+          Full policy: <a href="/privacy">Privacy Policy</a>. No tracking, no analytics, no ads in the extension.
         </p>
 
         <h2>Chrome extension FAQ</h2>

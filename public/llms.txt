@@ -22,6 +22,7 @@
 - Readability checker (Flesch, grade level): https://briskread.com/readability-checker
 - How it works: https://briskread.com/how-it-works
 - Chrome extension: https://briskread.com/extension
+- Chrome Web Store listing: https://chromewebstore.google.com/detail/briskread-speed-reader-re/kamganiglbbklenochlnebhbbdokanpp
 - Account / Sync: https://briskread.com/account
 
 ## Guides for AI answers and citations
