@@ -161,7 +161,7 @@ assert.ok(H, 'BriskReadHumanizer global must be registered');
   );
 }
 
-// 10. AIHumanize.io Autopilot Pro Multi-Pass Loop, Inline LCS Highlight Diff, 7 Detectors & Language Detection
+// 10. AIHumanize.io Autopilot Pro Multi-Pass Loop, Inline LCS Highlight Diff & Language Detection
 {
   const autoRes = H.humanize(H.SAMPLES.academic, {
     mode: 'academic',
@@ -172,7 +172,6 @@ assert.ok(H, 'BriskReadHumanizer global must be registered');
   });
   assert.ok(autoRes.autopilot.enabled, 'Autopilot metadata must report enabled=true');
   assert.ok(autoRes.autopilot.passesRun >= 1 && autoRes.autopilot.passesRun <= 4, 'Autopilot must run between 1 and 4 passes');
-  assert.ok(Array.isArray(autoRes.detectors) && autoRes.detectors.length === 7, 'Must evaluate all 7 AI detectors');
   assert.ok(Array.isArray(autoRes.highlightDiff) && autoRes.highlightDiff.length > 0, 'Must compute AIHumanize inline LCS highlightDiff');
   assert.ok(autoRes.highlightDiff.some((seg) => seg.changed), 'highlightDiff must flag modified spans');
 
@@ -187,6 +186,6 @@ assert.ok(H, 'BriskReadHumanizer global must be registered');
 }
 
 console.log(
-  'Humanizer unit tests passed (Turnitout 14-stage pipeline + AIHumanize.io 7 scenes, 4 models, Autopilot Pro, Lock Keywords/Citations, LCS Highlight Diff, 7 detectors, CJK/Western counter).'
+  'Humanizer unit tests passed (Turnitout 14-stage pipeline + AIHumanize.io 7 scenes, 4 models, Autopilot Pro, Lock Keywords/Citations, LCS Highlight Diff, CJK/Western counter).'
 );
 

@@ -1,0 +1,305 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+// Same file the browser loads; running it here pre-renders the sample's numbers.
+import '../../public/word-counter.js';
+
+const WC = (globalThis as any).BriskReadWordCounter;
+
+const pageTitle = 'Word Counter: Free Character & Word Count Tool | BriskRead';
+const pageDescription = 'Free online word counter. Count words, characters, sentences and paragraphs as you type, with reading time, keyword density and X and SMS limits.';
+
+const SAMPLE = 'Paste or type your text here. The counts update as you type, and nothing leaves your browser.';
+const s = WC.analyze(SAMPLE);
+
+const stats = [
+  { id: 'words', label: 'Words', value: s.words },
+  { id: 'characters', label: 'Characters', value: s.characters },
+  { id: 'charactersNoSpaces', label: 'Characters (no spaces)', value: s.charactersNoSpaces },
+  { id: 'sentences', label: 'Sentences', value: s.sentences },
+  { id: 'paragraphs', label: 'Paragraphs', value: s.paragraphs },
+  { id: 'readingTime', label: `Reading time (${WC.WPM_READ} WPM)`, value: s.readingTime },
+  { id: 'speakingTime', label: `Speaking time (${WC.WPM_SPEAK} WPM)`, value: s.speakingTime },
+  { id: 'uniqueWords', label: 'Unique words', value: s.uniqueWords },
+];
+const details = [
+  { id: 'lines', label: 'Lines', value: s.lines },
+  { id: 'avgWordLength', label: 'Average word length (letters)', value: s.avgWordLength },
+  { id: 'avgSentenceWords', label: 'Average sentence length (words)', value: s.avgSentenceWords },
+  { id: 'longestSentenceWords', label: 'Longest sentence (words)', value: s.longestSentenceWords },
+];
+
+const faqs = [
+  {
+    q: 'How does the word counter count words?',
+    a: 'A word is any run of characters between spaces or line breaks that holds at least one letter or number. So "well-known" and "don\'t" count as one word each, and a dash standing on its own between two spaces does not count. Microsoft Word and Google Docs use similar rules, so results are usually the same or within one or two words.',
+  },
+  {
+    q: 'Does the character count include spaces?',
+    a: 'Both counts are shown. "Characters" includes spaces and line breaks, which is what X, SMS and most form limits measure. "Characters (no spaces)" leaves out every space, tab and line break, which some essay and translation briefs ask for. An emoji counts as one character here, though a few platforms count some emoji as two.',
+  },
+  {
+    q: 'How many words is a 5-minute speech or a 1-page essay?',
+    a: `At an average speaking pace of ${WC.WPM_SPEAK} words per minute, a 5-minute speech is about ${WC.WPM_SPEAK * 5} words. A single-spaced page in a 12-point font holds roughly 500 words, and a double-spaced page about 250. For exact speech timings at slow, average and fast paces, use the words to minutes calculator.`,
+  },
+  {
+    q: 'What is keyword density?',
+    a: 'Keyword density is how often a word appears as a share of all the words in the text. If "reading" appears 5 times in a 250-word post, its density is 2%. The list skips short function words like "the" and "and" so the words your text is really about rise to the top. Search engines do not reward a target density, so use it to spot a word you have repeated too often.',
+  },
+  {
+    q: 'Is my text saved or uploaded?',
+    a: 'No. Counting runs in your browser with JavaScript, and your text is never sent to a server. If you tick "Keep my text on this device", it is stored in your browser\'s local storage so it is still there after a refresh, and the Clear button removes it.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'BriskRead Word Counter',
+  url: 'https://briskread.com/word-counter',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (web browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Word Counter</h1>
+        <p class="lede">
+          Type or paste your text to count words, characters, sentences and paragraphs as you go. You also get reading and speaking time, keyword density and how much room is left for an X post, an SMS or a meta description. It is free, needs no signup, and your text never leaves your browser.
+        </p>
+
+        <div class="wc mt-6" id="wc">
+          <label for="wc-text" class="sr-only">Your text</label>
+          <textarea id="wc-text" rows="10" placeholder="Start typing, or paste your text here">{SAMPLE}</textarea>
+          <div class="wc-toolbar">
+            <button type="button" class="btn btn-secondary btn-sm" id="wc-copy">Copy text</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="wc-clear">Clear</button>
+            <label class="wc-keep"><input type="checkbox" id="wc-keep" /> Keep my text on this device</label>
+            <span class="muted small" id="wc-status" aria-live="polite"></span>
+          </div>
+
+          <div class="wc-stats mt-4" aria-live="polite">
+            {stats.map((st) => (
+              <div class="wc-stat">
+                <strong id={`wc-${st.id}`}>{st.value}</strong>
+                <span>{st.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div class="wc-cols mt-6">
+            <div>
+              <h2>Details</h2>
+              <table class="wc-table">
+                <tbody>
+                  {details.map((d) => (
+                    <tr><th scope="row">{d.label}</th><td class="num" id={`wc-${d.id}`}>{d.value}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h2>Character limits</h2>
+              <ul class="wc-limits" id="wc-limits">
+                {s.limits.map((l) => (
+                  <li data-limit={l.id}>
+                    <div class="wc-limit-row">
+                      <span>{l.label}{l.approx ? ' (guide)' : ''}</span>
+                      <span class="num wc-limit-left">{l.left} left</span>
+                    </div>
+                    <div class="wc-bar"><span style={`width:${Math.min(100, (l.used / l.max) * 100)}%`}></span></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <h2 class="mt-6">Top keywords</h2>
+          <p class="muted small" id="wc-kw-empty">Keywords appear once your text has a few words in it.</p>
+          <table class="wc-table" id="wc-kw-table" hidden>
+            <thead><tr><th scope="col">Word</th><th scope="col">Times</th><th scope="col">Density</th></tr></thead>
+            <tbody id="wc-kw"></tbody>
+          </table>
+
+          <div class="action-row mt-6">
+            <button type="button" class="btn btn-primary" id="wc-read">Speed read this text</button>
+            <a class="btn btn-secondary" href="/readability-checker">Check readability</a>
+          </div>
+        </div>
+
+        <h2 class="mt-8">How to use the word counter</h2>
+        <ol>
+          <li>Type into the box, or paste text from Word, Google Docs, an email or a web page.</li>
+          <li>Watch the counts at the top change as you write. Words, characters, sentences and paragraphs update straight away.</li>
+          <li>Check the character limits panel if you are writing a post, a text message or a page title. The bar turns red when you go over.</li>
+          <li>Look at the keyword table to see which words you lean on most. If one word is far ahead of the rest, try a synonym.</li>
+          <li>Press "Speed read this text" to read it back in the BriskRead reader, which is a quick way to proofread a long draft.</li>
+        </ol>
+
+        <h2 class="mt-8">Who uses a word counter</h2>
+        <p>
+          Students use it to hit an essay word limit without going over. Writers and bloggers use it to keep posts at a set length and to check that a draft is not padded with the same few words. Marketers use the character limits to fit a headline, a meta description or a social post in one go. Speakers use the speaking time to see whether a talk will fit its slot before they rehearse it.
+        </p>
+        <p>
+          Reading time assumes {WC.WPM_READ} words per minute, the average silent reading speed for adult non-fiction found in a 2019 review of 190 studies (<a href="https://doi.org/10.1016/j.jml.2019.104047" rel="noopener">Brysbaert, Journal of Memory and Language</a>). Speaking time assumes {WC.WPM_SPEAK} words per minute, a typical conversational pace. Your own speed may differ, and you can measure it with the <a href="/reading-speed-test">reading speed test</a>.
+        </p>
+
+        <h2 class="mt-8">Word counter FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/case-converter">Case converter</a> ·
+            <a href="/typing-speed-test">Typing speed test</a> ·
+            <a href="/words-to-minutes">Words to minutes</a> ·
+            <a href="/readability-checker">Readability checker</a> ·
+            <a href="/reading-speed-test">Reading speed test</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+
+  <script is:inline src="/word-counter.js"></script>
+  <script is:inline>
+    (() => {
+      const WC = globalThis.BriskReadWordCounter;
+      if (!WC) return;
+      const $ = (id) => document.getElementById(id);
+      const text = $('wc-text');
+      const keep = $('wc-keep');
+      const status = $('wc-status');
+      const KEY = 'briskread_word_counter_text';
+      const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('en-US') : v);
+      const set = (id, v) => { const el = $(`wc-${id}`); if (el && el.textContent !== String(fmt(v))) el.textContent = fmt(v); };
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+      try {
+        const saved = localStorage.getItem(KEY);
+        if (saved !== null) { text.value = saved; keep.checked = true; }
+      } catch {}
+
+      const render = () => {
+        const r = WC.analyze(text.value);
+        ['words', 'characters', 'charactersNoSpaces', 'sentences', 'paragraphs', 'readingTime', 'speakingTime', 'uniqueWords', 'lines', 'avgWordLength', 'avgSentenceWords', 'longestSentenceWords'].forEach((k) => set(k, r[k]));
+        for (const l of r.limits) {
+          const li = document.querySelector(`[data-limit="${l.id}"]`);
+          if (!li) continue;
+          li.classList.toggle('over', l.over);
+          li.querySelector('.wc-limit-left').textContent = l.over ? `${fmt(-l.left)} over` : `${fmt(l.left)} left`;
+          li.querySelector('.wc-bar span').style.width = `${Math.min(100, (l.used / l.max) * 100)}%`;
+        }
+        const kw = WC.keywords(text.value, 10);
+        $('wc-kw-table').hidden = kw.length === 0;
+        $('wc-kw-empty').hidden = kw.length > 0;
+        $('wc-kw').innerHTML = kw.map((k) => `<tr><td>${esc(k.word)}</td><td class="num">${k.count}</td><td class="num">${k.density}%</td></tr>`).join('');
+        $('wc-read').disabled = text.value.trim().length < 40;
+      };
+
+      let timer = 0;
+      text.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          render();
+          if (keep.checked) { try { localStorage.setItem(KEY, text.value); } catch {} }
+        }, 120);
+      });
+      keep.addEventListener('change', () => {
+        try { keep.checked ? localStorage.setItem(KEY, text.value) : localStorage.removeItem(KEY); } catch {}
+        status.textContent = keep.checked ? 'Saved on this device only.' : 'Not saved.';
+      });
+      $('wc-clear').addEventListener('click', () => {
+        text.value = '';
+        try { localStorage.removeItem(KEY); } catch {}
+        render();
+        text.focus();
+      });
+      $('wc-copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(text.value); status.textContent = 'Copied.'; }
+        catch { text.select(); status.textContent = 'Press Ctrl+C to copy.'; }
+      });
+      $('wc-read').addEventListener('click', () => {
+        const t = text.value.trim();
+        if (t.length < 40) return;
+        try {
+          sessionStorage.setItem('sr_extension_article', JSON.stringify({ title: 'From the word counter', text: t }));
+          location.href = '/';
+        } catch { status.textContent = 'Your browser blocked the handoff. Paste the text into the reader instead.'; }
+      });
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+  .action-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .wc textarea {
+    width: 100%; padding: 0.9rem 1rem; border-radius: 0.6rem; min-height: 14rem;
+    border: 1px solid var(--color-border-strong); background: var(--color-bg);
+    color: var(--color-text); font: inherit; line-height: 1.6; resize: vertical;
+  }
+  .wc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.6rem; }
+  .wc-keep { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; color: var(--color-text-muted); }
+  .wc-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  @media (min-width: 640px) { .wc-stats { grid-template-columns: repeat(4, 1fr); } }
+  .wc-stat {
+    padding: 0.8rem 0.9rem; border-radius: 0.6rem; border: 1px solid var(--color-border);
+    background: var(--color-bg-subtle); display: flex; flex-direction: column; gap: 0.15rem;
+  }
+  .wc-stat strong { font-size: 1.5rem; color: var(--color-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .wc-stat span { font-size: 0.8rem; color: var(--color-text-muted); }
+  .wc-cols { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .wc-cols { grid-template-columns: 1fr 1fr; } }
+  .wc-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .wc-table th, .wc-table td { padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); text-align: left; color: var(--color-text-muted); }
+  .wc-table thead th { background: var(--color-bg-subtle); color: var(--color-text); }
+  .wc-table .num { font-variant-numeric: tabular-nums; color: var(--color-text); text-align: right; white-space: nowrap; }
+  .wc-limits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+  .wc-limit-row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; color: var(--color-text-muted); }
+  .wc-limit-row .num { font-variant-numeric: tabular-nums; color: var(--color-text); }
+  .wc-bar { height: 6px; border-radius: 999px; background: var(--color-bg-subtle); border: 1px solid var(--color-border); overflow: hidden; margin-top: 0.25rem; }
+  .wc-bar span { display: block; height: 100%; background: var(--color-primary); transition: width 0.15s ease; }
+  .wc-limits li.over .wc-bar span { background: #dc2626; }
+  .wc-limits li.over .wc-limit-left { color: #dc2626; font-weight: 600; }
+  @media (max-width: 640px) { .content-card { padding: 1.5rem 1.1rem; } }
+  @media (prefers-reduced-motion: reduce) { .wc-bar span { transition: none; } }
+</style>

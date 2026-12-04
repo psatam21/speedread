@@ -19,6 +19,9 @@
 - Words to minutes calculator (speech and reading time): https://briskread.com/words-to-minutes
 - Online teleprompter: https://briskread.com/teleprompter
 - Readability checker (Flesch, grade level): https://briskread.com/readability-checker
+- Word & character counter (reading time, keyword density, X/SMS limits): https://briskread.com/word-counter
+- Case converter & text cleaner (sentence, title, camelCase, remove line breaks): https://briskread.com/case-converter
+- Typing speed test (WPM and accuracy, 15s to 2 min): https://briskread.com/typing-speed-test
 - How it works: https://briskread.com/how-it-works
 - Chrome extension: https://briskread.com/extension
 - Chrome Web Store listing: https://chromewebstore.google.com/detail/briskread-speed-reader-re/kamganiglbbklenochlnebhbbdokanpp

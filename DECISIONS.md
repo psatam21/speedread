@@ -3,15 +3,20 @@
 ## Current state
 **Goal:** Grow organic search traffic to briskread.com, a free, ad-supported online speed reader (Astro 7 static site on Vercel), monetize with AdSense, and redesign it to feel clearly premium.
 **Deadline:** none
-**Where we are:** 2026-12-04: AdSense REJECTED ("Meet AdSense programme policies"). Fix in branch adsense-fix: /humanizer hidden (no ad, noindex, out of nav/footer/sitemap/llms.txt, live by direct link only) and its fake Turnitin/GPTZero "pass" scores deleted from humanizer.js. Next: deploy, then Prathamesh ticks the box and clicks Resubmit. Setup otherwise unchanged: publisher ca-pub-1868345401887418 (src/data/adsense.ts), ads.txt live, units TOP 9516852113 / MID 1133743876, Auto ads OFF, 0 ads on blog.
+**Where we are:** 2026-12-04: AdSense REJECTED ("Meet AdSense programme policies"). Fix in branch adsense-fix: /humanizer hidden (no ad, noindex, out of nav/footer/sitemap/llms.txt, live by direct link only) and its fake Turnitin/GPTZero "pass" scores deleted from humanizer.js. Deployed 2026-12-04 (039bbe0). Three new free tools built on adsense-fix, not yet pushed: /word-counter (in header nav), /case-converter, /typing-speed-test. Setup otherwise unchanged: publisher ca-pub-1868345401887418 (src/data/adsense.ts), ads.txt live, units TOP 9516852113 / MID 1133743876, Auto ads OFF, 0 ads on blog.
 **Open questions:**
 - Extension 2.0.0 is live on the Chrome Web Store (listing ID kamganiglbbklenochlnebhbbdokanpp, URL in src/data/extension.ts); /extension now has an Add to Chrome button. 2.0.1 (Listen fix, centred Flow, small window, Save, Sections) uploaded by Prathamesh for review 2026-11-28; confirm it goes live.
-- Which high-traffic tool replaces /humanizer (Claude's pick: word/character counter). AdSense resubmitted? Check Policy center for the exact rejection reason.
+- Push the 3 new tools. Next tool ideas awaiting a pick (see 2026-12-04 tools entry). AdSense resubmitted? Check Policy center for the exact rejection reason.
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-12-04 - Free high-traffic tools replace the humanizer slot
+**Decided:** (Prathamesh's pick) Build a word & character counter, a case converter & text cleaner, and a typing speed test. Prathamesh skipped Claude's text-to-speech suggestion. All run fully in the browser, with no AI and no upload. Word counter takes the humanizer's header-nav spot; all three sit in the footer Tools group. Each has a tested pure core in public/*.js, scripts/test-*.mjs, and over 400 words of how-to/FAQ text before its one MID ad.
+**Why:** These are high-volume searches (likely), they fit a reading site, and none carry AdSense policy risk. Typing scores use the standard 5-characters-per-word rule; personal bests are kept in localStorage only.
+**Consequence:** Any new tool follows the same pattern: a pure core, a node test, an entry in the SEO checklist's FAQ list, PAGE_CRUMBS, and footer + llms.txt.
+
 ### 2026-12-04 - AdSense rejection: humanizer hidden, fake detector scores removed
 **Decided:** /humanizer is hidden until AdSense approves (noindex, no ad, no internal links, out of sitemap and llms.txt) instead of deleted. The made-up per-detector scores (Turnitin, GPTZero, Copyleaks etc., just multiples of one heuristic, labelled "7-Detector Bypass" in code) are deleted outright. Prathamesh wants a high-traffic tool to take its slot. Homepage testimonials stay: Prathamesh confirmed they are real users.
 **Why:** AdSense rejected the site under programme policies. Technical checks passed (site up, HTTPS redirect, ads.txt, ad code in head, robots open), so content policy is the likely cause; AI humanizers fall under the "enabling dishonest behaviour" rule, and Google reads all pages and public JS, not just linked ones. Rejected: reframe-only (highest re-rejection risk).

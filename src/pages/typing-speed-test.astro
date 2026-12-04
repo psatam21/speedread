@@ -1,0 +1,396 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import '../../public/typing-test.js';
+
+const T = (globalThis as any).BriskReadTypingTest;
+
+const pageTitle = 'Typing Speed Test: Check Your WPM Free | BriskRead';
+const pageDescription = 'Free typing speed test. Type for 15, 30, 60 or 120 seconds and get your WPM, accuracy and errors. No signup, works on any keyboard, nothing is uploaded.';
+
+const PREVIEW = T.makeText('common', 2026, 60);
+const DURATIONS = [15, 30, 60, 120];
+const MODES = [
+  { id: 'common', label: 'Common words' },
+  { id: 'easy', label: 'Easy words' },
+  { id: 'sentences', label: 'Sentences with punctuation' },
+];
+
+const faqs = [
+  {
+    q: 'How is typing speed (WPM) calculated?',
+    a: 'Typing tests count a "word" as 5 characters, spaces included, so long and short words are scored fairly. Your WPM is the number of correctly typed characters divided by 5, divided by the minutes taken. Raw WPM counts every character you typed, right or wrong. If you type 300 correct characters in one minute, that is 60 WPM.',
+  },
+  {
+    q: 'What is a good typing speed?',
+    a: 'Around 40 WPM is a common figure for an adult who types every day, and anything above 60 WPM is fast enough for most office and study work. Transcription and data-entry jobs often ask for 60 to 75 WPM. Accuracy matters as much as speed: aim for 95% or higher, because fixing errors later costs more time than typing a little slower.',
+  },
+  {
+    q: 'How is accuracy worked out?',
+    a: 'Accuracy is the share of your keystrokes that were correct. Every wrong key counts against you, even if you go back and fix it with Backspace, because it still cost you time. A test with 300 keystrokes and 15 mistakes scores 95% accuracy.',
+  },
+  {
+    q: 'Which test length should I pick?',
+    a: 'Use 60 seconds for a score you can compare with other tests, since most results online are quoted for one minute. The 15 and 30 second tests are good for quick warm-ups, but short bursts usually give a higher WPM than you can keep up. The 2 minute test is closest to real typing and shows whether you slow down as you tire.',
+  },
+  {
+    q: 'How can I type faster?',
+    a: 'Learn touch typing with your fingers resting on the home row (A S D F and J K L ;), and keep your eyes on the screen instead of the keys. Practise for 10 to 15 minutes a day rather than an hour once a week. Push for accuracy first; speed comes once the right movements are automatic. Switch to the sentences mode once common words feel easy, because punctuation and capitals are where most people slow down.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Typing Speed Test</h1>
+        <p class="lede">
+          Find out how fast you type in words per minute. Pick a length, click the text and start typing; the clock starts on your first key. You get your WPM, accuracy and errors at the end. It is free, needs no signup, and your results stay on your device.
+        </p>
+
+        <div class="tt mt-6" id="tt">
+          <div class="tt-controls">
+            <div class="tt-seg" role="radiogroup" aria-label="Test length">
+              {DURATIONS.map((d) => (
+                <label><input type="radio" name="tt-dur" value={d} checked={d === 60} /><span>{d < 60 ? `${d}s` : `${d / 60} min`}</span></label>
+              ))}
+            </div>
+            <label class="tt-mode">
+              <span class="sr-only">Text type</span>
+              <select id="tt-mode">
+                {MODES.map((m) => <option value={m.id}>{m.label}</option>)}
+              </select>
+            </label>
+          </div>
+
+          <div class="tt-live" aria-hidden="true">
+            <span><strong id="tt-time">60</strong> sec</span>
+            <span><strong id="tt-wpm">0</strong> WPM</span>
+            <span><strong id="tt-acc">100</strong>% accuracy</span>
+          </div>
+
+          <div class="tt-board" id="tt-board">
+            <div class="tt-text" id="tt-text" aria-hidden="true">{PREVIEW}</div>
+            <textarea
+              id="tt-input"
+              class="tt-input"
+              aria-label="Type the text shown here. The test starts on your first key."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            ></textarea>
+            <div class="tt-hint" id="tt-hint">Click here and start typing</div>
+          </div>
+          <p class="muted small mt-2">Press <kbd>Esc</kbd> to restart with new text. Paste is turned off.</p>
+          <p class="sr-only" id="tt-sr" aria-live="polite"></p>
+
+          <div class="tt-result" id="tt-result" hidden>
+            <h2>Your result</h2>
+            <div class="tt-big"><strong id="tt-r-wpm">0</strong><span>WPM</span></div>
+            <p class="tt-band" id="tt-r-band"></p>
+            <div class="tt-grid">
+              <div><strong id="tt-r-acc">0%</strong><span>Accuracy</span></div>
+              <div><strong id="tt-r-raw">0</strong><span>Raw WPM</span></div>
+              <div><strong id="tt-r-cpm">0</strong><span>Characters per minute</span></div>
+              <div><strong id="tt-r-err">0</strong><span>Errors left in</span></div>
+              <div><strong id="tt-r-words">0</strong><span>Correct words</span></div>
+              <div><strong id="tt-r-best">-</strong><span>Your best (this length)</span></div>
+            </div>
+            <div class="action-row mt-4">
+              <button type="button" class="btn btn-primary" id="tt-again">Try again</button>
+              <a class="btn btn-secondary" href="/reading-speed-test">Test your reading speed</a>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="mt-8">How the typing test works</h2>
+        <ol>
+          <li>Choose a test length: 15 seconds, 30 seconds, 1 minute or 2 minutes.</li>
+          <li>Choose the text: common words, easier short words, or full sentences with capitals and punctuation.</li>
+          <li>Click the text box and start typing. The timer starts with your first key, so take a breath first.</li>
+          <li>Correct letters turn dark, mistakes turn red. You can fix errors with Backspace, but each wrong key still counts against your accuracy.</li>
+          <li>When time runs out you see your WPM, accuracy, raw speed and your best score for that test length.</li>
+        </ol>
+
+        <h2 class="mt-8">What your score means</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Typing speed bands">
+          <table class="tt-table">
+            <thead><tr><th scope="col">WPM</th><th scope="col">Level</th><th scope="col">What it means</th></tr></thead>
+            <tbody>
+              {T.BANDS.map((b: any, i: number) => (
+                <tr>
+                  <td class="num">{T.BANDS[i + 1] ? `${b.min}-${T.BANDS[i + 1].min - 1}` : `${b.min}+`}</td>
+                  <th scope="row">{b.label}</th>
+                  <td>{b.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small">
+          These bands are a rough guide for adults typing everyday English, not a formal standard. Results differ by keyboard, language and the kind of text being typed.
+        </p>
+
+        <h2 class="mt-8">Typing speed vs reading speed</h2>
+        <p>
+          Most adults read silently at around 238 words per minute (<a href="https://doi.org/10.1016/j.jml.2019.104047" rel="noopener">Brysbaert, 2019</a>), several times faster than they type. That gap is why skimming a long document well saves more time than typing faster. If you want to work on the reading side too, try the <a href="/reading-speed-test">reading speed test</a> or train with the <a href="/">BriskRead speed reader</a>.
+        </p>
+
+        <h2 class="mt-8">Typing speed test FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/reading-speed-test">Reading speed test</a> ·
+            <a href="/word-counter">Word counter</a> ·
+            <a href="/case-converter">Case converter</a> ·
+            <a href="/words-to-minutes">Words to minutes</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+
+  <script is:inline src="/typing-test.js"></script>
+  <script is:inline>
+    (() => {
+      const T = globalThis.BriskReadTypingTest;
+      if (!T) return;
+      const $ = (id) => document.getElementById(id);
+      const textEl = $('tt-text');
+      const input = $('tt-input');
+      const board = $('tt-board');
+      const hint = $('tt-hint');
+      const modeEl = $('tt-mode');
+      const result = $('tt-result');
+      const BEST_KEY = 'briskread_typing_best';
+
+      const st = { target: '', spans: [], prevLen: 0, keystrokes: 0, wrong: 0, start: 0, duration: 60, timer: 0, done: false };
+
+      const duration = () => Number(document.querySelector('input[name="tt-dur"]:checked').value) || 60;
+      const bests = () => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch { return {}; } };
+
+      const paint = (from, to) => {
+        const typed = input.value;
+        for (let i = from; i < to && i < st.spans.length; i++) {
+          const sp = st.spans[i];
+          sp.className = i >= typed.length ? '' : typed[i] === st.target[i] ? 'ok' : 'bad';
+        }
+        st.spans.forEach((s) => s.classList.remove('cur'));
+        const cur = st.spans[Math.min(typed.length, st.spans.length - 1)];
+        if (cur) {
+          cur.classList.add('cur');
+          // Keep the current line as the second visible line.
+          const line = cur.offsetTop;
+          const lh = parseFloat(getComputedStyle(textEl).lineHeight) || 36;
+          textEl.scrollTop = Math.max(0, line - lh);
+        }
+      };
+
+      const reset = () => {
+        clearInterval(st.timer);
+        st.duration = duration();
+        st.target = T.makeText(modeEl.value, Date.now(), st.duration * 3);
+        st.prevLen = 0; st.keystrokes = 0; st.wrong = 0; st.start = 0; st.done = false;
+        textEl.textContent = '';
+        const frag = document.createDocumentFragment();
+        st.spans = Array.from(st.target).map((c) => {
+          const s = document.createElement('span');
+          s.textContent = c;
+          frag.appendChild(s);
+          return s;
+        });
+        textEl.appendChild(frag);
+        textEl.scrollTop = 0;
+        input.value = '';
+        input.disabled = false;
+        result.hidden = true;
+        board.classList.remove('finished');
+        $('tt-time').textContent = st.duration;
+        $('tt-wpm').textContent = '0';
+        $('tt-acc').textContent = '100';
+        paint(0, 0);
+      };
+
+      const stats = () => T.score({
+        target: st.target,
+        typed: input.value,
+        seconds: st.start ? Math.min((performance.now() - st.start) / 1000, st.duration) : 0,
+        keystrokes: st.keystrokes,
+        wrongKeystrokes: st.wrong,
+      });
+
+      const tick = () => {
+        const elapsed = (performance.now() - st.start) / 1000;
+        const left = Math.max(0, Math.ceil(st.duration - elapsed));
+        $('tt-time').textContent = left;
+        if (elapsed >= 2) {
+          const s = stats();
+          $('tt-wpm').textContent = s.wpm;
+          $('tt-acc').textContent = s.accuracy;
+        }
+        if (elapsed >= st.duration) finish();
+      };
+
+      const finish = () => {
+        if (st.done) return;
+        st.done = true;
+        clearInterval(st.timer);
+        input.disabled = true;
+        board.classList.add('finished');
+        const s = stats();
+        const key = `${st.duration}-${modeEl.value}`;
+        const all = bests();
+        const prev = all[key] || 0;
+        if (s.wpm > prev && s.accuracy >= 80) { all[key] = s.wpm; try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch {} }
+        const b = T.band(s.wpm);
+        $('tt-r-wpm').textContent = s.wpm;
+        $('tt-r-band').textContent = `${b.label}. ${b.note}${s.wpm > prev && prev && s.accuracy >= 80 ? ' New personal best!' : ''}`;
+        $('tt-r-acc').textContent = `${s.accuracy}%`;
+        $('tt-r-raw').textContent = s.rawWpm;
+        $('tt-r-cpm').textContent = s.cpm;
+        $('tt-r-err').textContent = s.errors;
+        $('tt-r-words').textContent = s.correctWords;
+        $('tt-r-best').textContent = all[key] ? `${all[key]} WPM` : '-';
+        $('tt-sr').textContent = `Time is up. ${s.wpm} words per minute at ${s.accuracy}% accuracy.`;
+        result.hidden = false;
+        $('tt-again').focus();
+      };
+
+      input.addEventListener('input', () => {
+        if (st.done) return;
+        let v = input.value.replace(/\n/g, ' ');
+        if (v.length > st.target.length) v = v.slice(0, st.target.length);
+        if (v !== input.value) input.value = v;
+        if (!st.start && v.length) {
+          st.start = performance.now();
+          st.timer = setInterval(tick, 200);
+          hint.hidden = true;
+        }
+        // Count new characters as keystrokes, and wrong ones as errors.
+        for (let i = st.prevLen; i < v.length; i++) {
+          st.keystrokes++;
+          if (v[i] !== st.target[i]) st.wrong++;
+        }
+        paint(Math.min(st.prevLen, v.length), Math.max(st.prevLen, v.length) + 1);
+        st.prevLen = v.length;
+        if (v.length >= st.target.length) finish();
+      });
+      input.addEventListener('paste', (e) => e.preventDefault());
+      input.addEventListener('drop', (e) => e.preventDefault());
+      input.addEventListener('focus', () => { board.classList.add('focused'); if (!st.start) hint.hidden = true; });
+      input.addEventListener('blur', () => { board.classList.remove('focused'); if (!st.start) hint.hidden = false; });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); reset(); input.focus(); }
+        if (e.key === 'Enter') e.preventDefault();
+      });
+      board.addEventListener('click', () => input.focus());
+      document.querySelectorAll('input[name="tt-dur"]').forEach((r) => r.addEventListener('change', () => { reset(); input.focus(); }));
+      modeEl.addEventListener('change', () => { reset(); input.focus(); });
+      $('tt-again').addEventListener('click', () => { reset(); input.focus(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && st.start && !st.done) finish(); });
+
+      reset();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+  .action-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  kbd { font: inherit; font-size: 0.85em; padding: 0.05rem 0.35rem; border: 1px solid var(--color-border-strong); border-radius: 0.3rem; }
+
+  .tt-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+  .tt-seg { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: 0.6rem; overflow: hidden; }
+  .tt-seg label { position: relative; cursor: pointer; }
+  .tt-seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .tt-seg span { display: block; padding: 0.45rem 0.8rem; font-size: 0.92rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .tt-seg input:checked + span { background: var(--color-primary); color: #fff; }
+  .tt-seg input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+  .tt-mode select {
+    padding: 0.5rem 0.7rem; border-radius: 0.6rem; border: 1px solid var(--color-border-strong);
+    background: var(--color-bg); color: var(--color-text); font: inherit; font-size: 0.92rem;
+  }
+  .tt-live { display: flex; gap: 1.25rem; margin: 1rem 0 0.5rem; color: var(--color-text-muted); font-size: 0.95rem; }
+  .tt-live strong { color: var(--color-text); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+
+  .tt-board {
+    position: relative; border: 1px solid var(--color-border-strong); border-radius: 0.75rem;
+    background: var(--color-bg); padding: 1rem 1.1rem; cursor: text;
+  }
+  .tt-board.focused { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+  .tt-board.finished { opacity: 0.6; }
+  .tt-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.3rem; line-height: 2.2rem;
+    height: 6.6rem; overflow: hidden; color: var(--color-text-subtle); word-break: normal; overflow-wrap: break-word;
+    user-select: none; position: relative;
+  }
+  .tt-text :global(span.ok) { color: var(--color-text); }
+  .tt-text :global(span.bad) { color: #dc2626; background: color-mix(in srgb, #dc2626 14%, transparent); border-radius: 2px; }
+  .tt-text :global(span.cur) { box-shadow: inset 2px 0 0 var(--color-primary); }
+  .tt-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none; border: 0; cursor: text; }
+  .tt-hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent); backdrop-filter: blur(2px);
+    color: var(--color-text); font-weight: 600; border-radius: 0.75rem; pointer-events: none;
+  }
+  .tt-hint[hidden] { display: none; }
+
+  .tt-result { margin-top: 1.25rem; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid var(--color-border); background: var(--color-bg-subtle); }
+  .tt-big { display: flex; align-items: baseline; gap: 0.5rem; }
+  .tt-big strong { font-size: 3.5rem; line-height: 1; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .tt-big span { font-size: 1.1rem; color: var(--color-text-muted); }
+  .tt-band { margin-top: 0.5rem; color: var(--color-text); }
+  .tt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 0.75rem; }
+  @media (min-width: 640px) { .tt-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tt-grid div { display: flex; flex-direction: column; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-bg-card); }
+  .tt-grid strong { font-size: 1.25rem; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .tt-grid span { font-size: 0.8rem; color: var(--color-text-muted); }
+
+  .table-wrap { overflow-x: auto; border-radius: 0.6rem; margin-bottom: 0.5rem; }
+  .tt-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .tt-table th, .tt-table td { padding: 0.55rem 0.7rem; border: 1px solid var(--color-border); text-align: left; color: var(--color-text-muted); vertical-align: top; }
+  .tt-table thead th { background: var(--color-bg-subtle); color: var(--color-text); }
+  .tt-table tbody th { color: var(--color-text); font-weight: 600; white-space: nowrap; }
+  .tt-table .num { font-variant-numeric: tabular-nums; color: var(--color-text); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .content-card { padding: 1.5rem 1.1rem; }
+    .tt-text { font-size: 1.1rem; line-height: 1.9rem; height: 5.7rem; }
+  }
+</style>

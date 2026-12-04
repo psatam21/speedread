@@ -31,7 +31,7 @@ assert.ok(fs.existsSync(DIST), 'dist/ directory must exist (run npm run build fi
 const htmlFiles = walkHtmlFiles(DIST);
 assert.ok(htmlFiles.length >= 24, `Expected at least 24 built HTML files, found ${htmlFiles.length}`);
 
-const NOINDEX_ROUTES = new Set(['/404', '/account']);
+const NOINDEX_ROUTES = new Set(['/404', '/account', '/humanizer'] /* humanizer hidden until AdSense approval */);
 const FAQ_REQUIRED_ROUTES = new Set([
   '/',
   '/rsvp-reader',
@@ -41,6 +41,9 @@ const FAQ_REQUIRED_ROUTES = new Set([
   '/words-to-minutes',
   '/teleprompter',
   '/readability-checker',
+  '/word-counter',
+  '/case-converter',
+  '/typing-speed-test',
   '/humanizer',
   '/how-it-works',
   '/extension',

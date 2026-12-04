@@ -1,0 +1,254 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import '../../public/case-converter.js';
+
+const CC = (globalThis as any).BriskReadCaseConverter;
+
+const pageTitle = 'Case Converter: Upper, Lower, Title & Sentence Case | BriskRead';
+const pageDescription = 'Free case converter and text cleaner. Change text to upper, lower, title or sentence case, camelCase or snake_case, and remove extra spaces or line breaks.';
+
+const SAMPLE = 'tHE QUICK BROWN FOX jumps over the lazy dog. it was a sunny day.';
+
+const examples = [
+  { id: 'sentence', use: 'Fixing text typed with Caps Lock on, or a shouty email.' },
+  { id: 'lower', use: 'Lists, tags, email addresses and URLs.' },
+  { id: 'upper', use: 'Short labels, buttons and headings that need to stand out.' },
+  { id: 'title', use: 'Headlines, essay titles, book and film names.' },
+  { id: 'capitalized', use: 'Names and places in a list, where every word starts with a capital.' },
+  { id: 'camel', use: 'Variable names in JavaScript, Java and Swift.' },
+  { id: 'snake', use: 'Variable names in Python, database columns and file names.' },
+  { id: 'kebab', use: 'URL slugs, CSS classes and file names.' },
+  { id: 'constant', use: 'Constants and environment variables.' },
+].map((e) => {
+  const c = CC.CASES.find((x: any) => x.id === e.id);
+  return { ...e, label: c.label, out: c.fn('The quick brown fox') };
+});
+
+const faqs = [
+  {
+    q: 'What is the difference between title case and sentence case?',
+    a: 'Sentence case capitalizes only the first word of each sentence, plus the word "I". Title case capitalizes every main word and leaves short words such as "a", "of", "the" and "and" in lower case unless they come first or last. "The lord of the rings" becomes "The Lord of the Rings" in title case and "The lord of the rings" in sentence case.',
+  },
+  {
+    q: 'Will the converter keep names and acronyms capitalized?',
+    a: 'No tool can know which words are names, so sentence case and title case lower-case everything first and then add capitals by rule. After converting, scan for names, places and acronyms like "NASA" or "BriskRead" and fix them by hand. The output box is editable, so you can do that before you copy.',
+  },
+  {
+    q: 'Which title case rules does this follow?',
+    a: 'It capitalizes the first and last word and every word in between, except short articles, conjunctions and prepositions (a, an, the, and, but, or, nor, for, of, on, in, at, to, by, as, per, via, vs). This matches the common core of APA, Chicago and AP style. The guides differ on longer prepositions such as "about" or "between", so check your style guide if it matters.',
+  },
+  {
+    q: 'How do I remove line breaks from text copied from a PDF?',
+    a: 'Paste the text and press "Remove line breaks". Single line breaks inside a paragraph are joined into one line, while blank lines between paragraphs are kept, so the text reflows but your paragraphs stay separate. Then press "Remove extra spaces" to tidy any double spaces left behind.',
+  },
+  {
+    q: 'Is my text uploaded anywhere?',
+    a: 'No. Every conversion runs in your browser with JavaScript, so the text never reaches a server. Closing the tab clears it.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Case Converter &amp; Text Cleaner</h1>
+        <p class="lede">
+          Paste your text, then click a button to change it to sentence case, lower case, UPPER CASE, Title Case or a programmer format like camelCase and snake_case. The cleaning tools remove extra spaces, broken line breaks, duplicate lines and stray HTML. It is free, needs no signup, and your text stays in your browser.
+        </p>
+
+        <div class="cc mt-6" id="cc">
+          <label for="cc-text" class="sr-only">Your text</label>
+          <textarea id="cc-text" rows="9" placeholder="Paste or type your text here">{SAMPLE}</textarea>
+          <p class="muted small" id="cc-count" aria-live="polite"></p>
+
+          <h2 class="mt-4">Change case</h2>
+          <div class="cc-buttons" role="group" aria-label="Change case">
+            {CC.CASES.map((c: any) => (
+              <button type="button" class="cc-btn" data-case={c.id}>{c.label}</button>
+            ))}
+          </div>
+
+          <h2 class="mt-4">Clean up text</h2>
+          <div class="cc-buttons" role="group" aria-label="Clean up text">
+            {CC.CLEANERS.map((c: any) => (
+              <button type="button" class="cc-btn" data-clean={c.id}>{c.label}</button>
+            ))}
+          </div>
+
+          <div class="cc-toolbar mt-4">
+            <button type="button" class="btn btn-primary btn-sm" id="cc-copy">Copy text</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cc-undo" disabled>Undo</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cc-download">Download .txt</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cc-clear">Clear</button>
+            <span class="muted small" id="cc-status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <h2 class="mt-8">Which case to use</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Case examples">
+          <table class="cc-table">
+            <thead><tr><th scope="col">Case</th><th scope="col">Example</th><th scope="col">Good for</th></tr></thead>
+            <tbody>
+              {examples.map((e) => (
+                <tr><th scope="row">{e.label}</th><td><code>{e.out}</code></td><td>{e.use}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="mt-8">How to use the case converter</h2>
+        <ol>
+          <li>Paste your text into the box. Text from Word, Google Docs, a PDF or a web page all work.</li>
+          <li>Click a case button. The box changes in place, so you can click another button to try a different style.</li>
+          <li>Use the clean-up buttons to fix text that came out messy: double spaces, a line break in the middle of every sentence, repeated lines, curly quotes that break code, or leftover HTML tags.</li>
+          <li>Made a mistake? Press Undo to step back, up to 50 changes.</li>
+          <li>Press "Copy text" to copy the result, or download it as a plain text file.</li>
+        </ol>
+
+        <h2 class="mt-8">Common fixes</h2>
+        <p>
+          <strong>Text copied from a PDF</strong> often has a line break at the end of every line. Use "Remove line breaks" and then "Remove extra spaces" to get clean paragraphs back. <strong>Caps Lock accidents</strong> are fixed with sentence case in one click. <strong>Lists pulled from a spreadsheet</strong> can be tidied with "Remove duplicate lines" and "Sort lines A to Z". <strong>Code and config files</strong> break when a word processor swaps in curly quotes, so "Straighten curly quotes" turns them back into plain ones.
+        </p>
+        <p>
+          Once your text is clean, the <a href="/word-counter">word counter</a> will tell you how long it is, and the <a href="/readability-checker">readability checker</a> will show how easy it is to read.
+        </p>
+
+        <h2 class="mt-8">Case converter FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/word-counter">Word counter</a> ·
+            <a href="/typing-speed-test">Typing speed test</a> ·
+            <a href="/readability-checker">Readability checker</a> ·
+            <a href="/words-to-minutes">Words to minutes</a> ·
+            <a href="/bionic-reading">Bionic reading converter</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+
+  <script is:inline src="/case-converter.js"></script>
+  <script is:inline>
+    (() => {
+      const CC = globalThis.BriskReadCaseConverter;
+      if (!CC) return;
+      const $ = (id) => document.getElementById(id);
+      const text = $('cc-text');
+      const status = $('cc-status');
+      const undoBtn = $('cc-undo');
+      const history = [];
+      const say = (msg) => { status.textContent = msg; };
+
+      const count = () => {
+        const t = text.value;
+        const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+        $('cc-count').textContent = `${words.toLocaleString('en-US')} ${words === 1 ? 'word' : 'words'}, ${Array.from(t).length.toLocaleString('en-US')} characters`;
+      };
+
+      const apply = (tool) => {
+        const before = text.value;
+        const after = tool.fn(before);
+        if (after === before) { say(`${tool.label}: nothing to change.`); return; }
+        history.push(before);
+        if (history.length > 50) history.shift();
+        undoBtn.disabled = false;
+        text.value = after;
+        count();
+        say(`Applied: ${tool.label}.`);
+      };
+
+      document.querySelectorAll('[data-case]').forEach((b) =>
+        b.addEventListener('click', () => apply(CC.CASES.find((c) => c.id === b.dataset.case))));
+      document.querySelectorAll('[data-clean]').forEach((b) =>
+        b.addEventListener('click', () => apply(CC.CLEANERS.find((c) => c.id === b.dataset.clean))));
+
+      undoBtn.addEventListener('click', () => {
+        if (!history.length) return;
+        text.value = history.pop();
+        undoBtn.disabled = history.length === 0;
+        count();
+        say('Undone.');
+      });
+      $('cc-copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(text.value); say('Copied.'); }
+        catch { text.select(); say('Press Ctrl+C to copy.'); }
+      });
+      $('cc-download').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'briskread-text.txt' });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      $('cc-clear').addEventListener('click', () => {
+        if (text.value) { history.push(text.value); undoBtn.disabled = false; }
+        text.value = '';
+        count();
+        text.focus();
+      });
+      text.addEventListener('input', count);
+      count();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+
+  .cc textarea {
+    width: 100%; padding: 0.9rem 1rem; border-radius: 0.6rem; min-height: 12rem;
+    border: 1px solid var(--color-border-strong); background: var(--color-bg);
+    color: var(--color-text); font: inherit; line-height: 1.6; resize: vertical;
+  }
+  .cc-buttons { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .cc-btn {
+    padding: 0.5rem 0.8rem; border-radius: 0.5rem; border: 1px solid var(--color-border-strong);
+    background: var(--color-bg); color: var(--color-text); font: inherit; font-size: 0.92rem; cursor: pointer;
+  }
+  .cc-btn:hover { border-color: var(--color-primary); }
+  .cc-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .cc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .table-wrap { overflow-x: auto; border-radius: 0.6rem; }
+  .cc-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .cc-table th, .cc-table td { padding: 0.55rem 0.7rem; border: 1px solid var(--color-border); text-align: left; color: var(--color-text-muted); vertical-align: top; }
+  .cc-table thead th { background: var(--color-bg-subtle); color: var(--color-text); }
+  .cc-table tbody th { color: var(--color-text); font-weight: 600; white-space: nowrap; }
+  .cc-table code { color: var(--color-text); white-space: nowrap; }
+  @media (max-width: 640px) { .content-card { padding: 1.5rem 1.1rem; } }
+</style>
