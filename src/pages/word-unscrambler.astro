@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import UnscramblerTool from '../components/UnscramblerTool.astro';
+
+const pageTitle = 'Word Unscrambler: Unscramble Letters Into Words | BriskRead';
+const pageDescription = 'Free word unscrambler. Enter up to 15 letters, including blank tiles, and see every word you can make, grouped by length with tile points.';
+
+const faqs = [
+  {
+    q: 'How does the word unscrambler work?',
+    a: 'It checks your letters against a list of about 170,000 English words and keeps every word that can be built from them without using any letter more often than you typed it. Results are grouped by length, longest first, so the highest-scoring plays are at the top.',
+  },
+  {
+    q: 'Can I use a blank tile or wildcard?',
+    a: 'Yes. Type a question mark (?) or an asterisk (*) for each blank tile. A blank can stand for any letter. Letters filled by a blank are underlined in the results and count as zero points, the same as in the board game.',
+  },
+  {
+    q: 'Which word list does it use?',
+    a: 'The ENABLE word list, a public-domain list of about 172,000 words built for word games. It includes plurals and verb forms but leaves out proper nouns, abbreviations and words with hyphens or apostrophes. Official tournament dictionaries differ slightly, so check a disputed word in the dictionary your game uses.',
+  },
+  {
+    q: 'How are the points worked out?',
+    a: 'Each letter gets its standard tile value: 1 for common letters like E and S, up to 10 for Q and Z. The number next to a word is the plain sum of its tiles, before any bonus squares on the board.',
+  },
+  {
+    q: 'Is this cheating?',
+    a: 'It depends on who you are playing with. Use it freely to practise, to settle an argument after a game, or to get unstuck on a daily puzzle. In a game against someone else, agree on the rules first. Many players use it after a round to see what they missed, which is one of the quickest ways to learn new words.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'BriskRead Word Unscrambler',
+  url: 'https://briskread.com/word-unscrambler',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any (web browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Word Unscrambler</h1>
+        <p class="lede">
+          Type the letters you have and get every English word they make, from the longest down to two letters. Use ? for a blank tile, filter by first or last letters, and sort by tile points. It is free and needs no signup.
+        </p>
+
+        <div class="mt-6"><UnscramblerTool mode="unscramble" example="e.g. TRAINES or RAT?E" /></div>
+
+        <h2 class="mt-8">How to unscramble letters</h2>
+        <ol>
+          <li>Type your letters in the box, in any order. Spaces and capitals do not matter.</li>
+          <li>Add a ? for each blank tile if you have one.</li>
+          <li>Press Unscramble. Words appear grouped by length, with the tile points next to each one.</li>
+          <li>Use the filters when you need a word that fits the board: "Starts with" for a word that has to begin at a letter already placed, "Ends with" for a hook such as -ING or -ED, or a fixed length for a crossword gap.</li>
+        </ol>
+
+        <h2 class="mt-8">Tips for finding longer words</h2>
+        <p>
+          Look for common endings first. If your letters include I, N and G, or E and D, set them aside and see what the rest can make. Letters like S, R and E fit almost anywhere, so a rack with them usually hides a seven-letter word. If the rack has three or more vowels or no vowels at all, the longest word is often only four or five letters, and swapping tiles may score more than playing.
+        </p>
+        <p>
+          To find words that use every letter, try the <a href="/anagram-solver">anagram solver</a>. To get faster at spotting words on your own, reading more helps: try the <a href="/">online speed reader</a> or a <a href="/reading-speed-test">reading speed test</a>.
+        </p>
+
+        <h2 class="mt-8">Word unscrambler FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/anagram-solver">Anagram solver</a> ·
+            <a href="/font-generator">Font generator</a> ·
+            <a href="/word-counter">Word counter</a> ·
+            <a href="/typing-speed-test">Typing speed test</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+  @media (max-width: 640px) { .content-card { padding: 1.5rem 1.1rem; } }
+</style>

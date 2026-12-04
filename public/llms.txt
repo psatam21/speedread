@@ -22,6 +22,10 @@
 - Word & character counter (reading time, keyword density, X/SMS limits): https://briskread.com/word-counter
 - Case converter & text cleaner (sentence, title, camelCase, remove line breaks): https://briskread.com/case-converter
 - Typing speed test (WPM and accuracy, 15s to 2 min): https://briskread.com/typing-speed-test
+- Word unscrambler (every word from your letters, blank tiles, tile points): https://briskread.com/word-unscrambler
+- Anagram solver (words that use all the letters): https://briskread.com/anagram-solver
+- Font generator (22 Unicode text styles for bios and posts): https://briskread.com/font-generator
+- Time card calculator (weekly hours, overtime and pay): https://briskread.com/time-card-calculator
 - How it works: https://briskread.com/how-it-works
 - Chrome extension: https://briskread.com/extension
 - Chrome Web Store listing: https://chromewebstore.google.com/detail/briskread-speed-reader-re/kamganiglbbklenochlnebhbbdokanpp

@@ -414,7 +414,7 @@ const marqueeFeatures = [
               <select id="select-voice">
                 <option value="">Default System Voice</option>
               </select>
-              <span class="tuner-hint">Speech stays clear up to about 240 wpm. Above that, the words slow down to match the voice.</span>
+              <span class="tuner-hint">Speech stays natural up to about 180 wpm. Above that, the words slow down to match the voice.</span>
             </div>
 
             <div class="tuner-card">
@@ -1232,6 +1232,7 @@ const marqueeFeatures = [
       chunkForTTS,
       initialTTSUnitMs,
       ttsChunkPlan,
+      ttsSteadyRate,
       updateTTSUnitMs,
       voiceScore,
       curateVoices,
@@ -1807,6 +1808,7 @@ const marqueeFeatures = [
       if (runId !== state.ttsRunId || !state.isPlaying || !state.ttsActive) return;
       clearTTSWatchdog();
       window.speechSynthesis.cancel();
+      state.ttsQueuedIndex = -1;
 
       state.ttsStallCount = (state.ttsStallCount || 0) + 1;
       if (state.ttsStallCount <= 2) {
@@ -1848,8 +1850,10 @@ const marqueeFeatures = [
       const voice = pickTTSVoice();
       const voiceKey = voice ? voice.voiceURI || voice.name : 'default';
       const sendsTiming = state.ttsBoundaryVoices && state.ttsBoundaryVoices[voiceKey];
-      state.ttsChunks = chunkForTTS(state.text.slice(startIndexOffset), startIndexOffset, sendsTiming ? 220 : 120);
+      state.ttsChunks = chunkForTTS(state.text.slice(startIndexOffset), startIndexOffset, sendsTiming ? 220 : 150);
       state.ttsChunkIndex = 0;
+      state.ttsRate = 0; // chosen again for the first piece
+      state.ttsQueuedIndex = -1;
       state.ttsRetryCount = 0;
       state.ttsStallCount = 0;
       // Bumped on every fresh playback; stale callbacks compare against it and bail.
@@ -1867,10 +1871,15 @@ const marqueeFeatures = [
       return after === -1 ? state.wordObjects.length - 1 : after - 1;
     };
 
-    const speakChunk = (runId, isRetry = false) => {
+    const TTS_PARAGRAPH_PAUSE_MS = 450;
+
+    // preQueue: hand the next piece of the same paragraph to the engine while the current
+    // one is still speaking, so it starts the instant the current one ends. Speaking it only
+    // after onend left ~0.45s of dead air at every cut (measured, Microsoft Mark, Chrome).
+    const speakChunk = (runId, isRetry = false, index = state.ttsChunkIndex, preQueue = false) => {
       if (runId !== state.ttsRunId || !state.isPlaying || !state.ttsActive) return;
 
-      const chunk = state.ttsChunks[state.ttsChunkIndex];
+      const chunk = state.ttsChunks[index];
       if (!chunk) { // every chunk spoken — the document is finished
         pauseReader();
         state.currentIndex = state.words.length;
@@ -1879,13 +1888,14 @@ const marqueeFeatures = [
       }
 
       const utterance = new SpeechSynthesisUtterance(chunk.text);
-      state.ttsUtterance = utterance; // also keeps it alive; unreferenced utterances get GC'd mid-speech
+      // Keep the playing and the queued utterance referenced; unreferenced ones get GC'd mid-speech.
+      state.ttsUtterances = (preQueue ? (state.ttsUtterances || []).slice(-1) : []).concat(utterance);
       utterance.pitch = parseFloat(document.getElementById('slider-pitch').value || '1.0');
 
       const voice = pickTTSVoice();
       if (voice) utterance.voice = voice;
       // Liveness tracking for the watchdog (see recoverTTSStall).
-      state.ttsChunkGotSignal = false;
+      if (!preQueue) state.ttsChunkGotSignal = false;
 
       // Plan the chunk from this voice's learned speed: the rate that makes the spoken wpm
       // match the slider (capped for clarity), and when each word should appear. Chrome's
@@ -1896,11 +1906,14 @@ const marqueeFeatures = [
       state.ttsUnitMs = state.ttsUnitMs || {};
       const paceKey = voice ? voice.voiceURI || voice.name : 'default';
       const unitMs = state.ttsUnitMs[paceKey] || initialTTSUnitMs(voice);
-      const plan = ttsChunkPlan(state.words.slice(firstWord, lastWord + 1), state.wpm, unitMs);
+      // One steady rate per paragraph, like a person reading aloud; it is only re-chosen
+      // at a paragraph start, where the pause hides any change.
+      if (!state.ttsRate) state.ttsRate = ttsSteadyRate(state.words.slice(firstWord, firstWord + 300), state.wpm, unitMs);
+      const plan = ttsChunkPlan(state.words.slice(firstWord, lastWord + 1), state.wpm, unitMs, state.ttsRate);
       utterance.rate = plan.rate;
       let spokeAt = 0;
       let gotBoundary = false;
-      clearTimeout(state.ttsEstTimer);
+      if (!preQueue) clearTimeout(state.ttsEstTimer); // never stop the playing piece's clock
       const estimateStep = (index) => {
         if (gotBoundary || runId !== state.ttsRunId || !state.isPlaying || index > lastWord) return;
         queueTTSVisualWord(index);
@@ -1918,6 +1931,11 @@ const marqueeFeatures = [
         if (runId !== state.ttsRunId) return;
         spokeAt = performance.now();
         state.ttsChunkGotSignal = true;
+        const next = index + 1;
+        if (!chunk.paraEnd && state.ttsChunks[next] && state.ttsQueuedIndex !== next) {
+          state.ttsQueuedIndex = next;
+          speakChunk(runId, false, next, true);
+        }
         if (gotBoundary) return;
         if (state.ttsBoundaryVoices[paceKey]) {
           state.ttsEstTimer = setTimeout(() => estimateStep(firstWord), 600);
@@ -1962,8 +1980,18 @@ const marqueeFeatures = [
         }
         state.ttsChunkGotSignal = true;
         state.ttsRetryCount = 0; // chunk completed cleanly — reset the failure budget
-        state.ttsChunkIndex += 1;
-        speakChunk(runId);
+        state.ttsChunkIndex = index + 1;
+        if (chunk.paraEnd) {
+          // A reader takes a breath between paragraphs; the voice itself adds none.
+          state.ttsRate = 0;
+          state.ttsEstTimer = setTimeout(() => speakChunk(runId), TTS_PARAGRAPH_PAUSE_MS);
+        } else if (state.ttsQueuedIndex === index + 1) {
+          // Already queued: it starts on its own. Watch it like a freshly spoken piece.
+          state.ttsChunkGotSignal = false;
+          armTTSWatchdog(runId);
+        } else {
+          speakChunk(runId);
+        }
       };
 
       utterance.onerror = (e) => {
@@ -1972,6 +2000,11 @@ const marqueeFeatures = [
         clearTimeout(state.ttsEstTimer);
         // We cancel deliberately on pause/seek/restart; those aren't real failures.
         if (e.error === 'interrupted' || e.error === 'canceled') return;
+        // Drop the queued next piece before retrying or skipping this one.
+        if (state.ttsQueuedIndex > index) {
+          state.ttsQueuedIndex = -1;
+          window.speechSynthesis.cancel();
+        }
 
         // Transient network/engine hiccups (mostly with cloud neural voices): retry
         // the same chunk instead of killing the whole session.
@@ -1994,14 +2027,14 @@ const marqueeFeatures = [
         // Nothing worked for this chunk: skip it and keep reading rather than stopping.
         console.error('TTS speech error', e.error, e);
         state.ttsRetryCount = 0;
-        state.ttsChunkIndex += 1;
-        speakChunk(runId);
+        state.ttsChunkIndex = index + 1;
+        setTimeout(() => speakChunk(runId), 150);
       };
 
       // A synth left in "paused" state (tab switch, OS quirk) swallows speak() calls.
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
 
-      armTTSWatchdog(runId);
+      if (!preQueue) armTTSWatchdog(runId);
       window.speechSynthesis.speak(utterance);
     };
 

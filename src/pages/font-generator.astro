@@ -1,0 +1,188 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+// Same file the browser loads; running it here pre-renders every style for the sample.
+import '../../public/font-generator.js';
+
+const F = (globalThis as any).BriskReadFonts;
+const SAMPLE = 'Your text here';
+const rows = F.convertAll(SAMPLE);
+
+const pageTitle = 'Font Generator: Fancy Text for Instagram & Bios | BriskRead';
+const pageDescription = 'Free font generator. Type once and copy your text in 22 styles, from bold and cursive to bubble and upside down, for Instagram, TikTok, X and Discord.';
+
+const faqs = [
+  {
+    q: 'How does a font generator work if apps do not let me change fonts?',
+    a: 'It does not change the font. It swaps each letter for a different Unicode character that looks like a styled letter. Unicode includes full alphabets of bold, italic, script, gothic and double-struck letters for maths, plus circled, squared and wide letters. Because they are characters rather than formatting, they survive copy and paste into any app that accepts text.',
+  },
+  {
+    q: 'Where can I use these fonts?',
+    a: 'Anywhere plain text is allowed: Instagram and TikTok bios, captions and comments, X posts and display names, Discord, WhatsApp, YouTube titles and most games. A few sites block unusual characters in usernames, and some older phones show a box for characters their system font lacks.',
+  },
+  {
+    q: 'Why do some letters or numbers not change?',
+    a: 'Not every style has every character. Most of the maths alphabets have no accented letters, and only a few have digits, so those characters are left as they are. Squared and dark bubble letters only exist in capitals, so lower-case letters become capitals in those styles.',
+  },
+  {
+    q: 'Are fancy fonts bad for accessibility or search?',
+    a: 'Yes, in two ways. Screen readers often read each character by its Unicode name, so "𝐇𝐢" can come out as "mathematical bold capital H, mathematical bold small i", or be skipped. And search inside apps and on Google may not match styled text to normal words. Keep your name and key words in plain text and use styled text for a short accent.',
+  },
+  {
+    q: 'Is my text stored anywhere?',
+    a: 'No. The conversion happens in your browser as you type and nothing is sent to a server.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'BriskRead Font Generator',
+  url: 'https://briskread.com/font-generator',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (web browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Font Generator</h1>
+        <p class="lede">
+          Type your text once and copy it in 22 styles: bold, italic, cursive, gothic, bubble, wide, small caps, upside down and more. Paste the result into an Instagram bio, a TikTok caption, an X post or a Discord name. Free, and nothing you type leaves your browser.
+        </p>
+
+        <div class="fg mt-6">
+          <label for="fg-text" class="fg-label">Your text</label>
+          <textarea id="fg-text" rows="2" maxlength="500" placeholder="Type something">{SAMPLE}</textarea>
+          <p class="muted small" id="fg-status" aria-live="polite">Click any style to copy it.</p>
+          <ul class="fg-list" id="fg-list">
+            {rows.map((r) => (
+              <li>
+                <button type="button" class="fg-row" data-style={r.id}>
+                  <span class="fg-name">{r.name}</span>
+                  <span class="fg-out">{r.text}</span>
+                  <span class="fg-copy">Copy</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <h2 class="mt-8">How to use the font generator</h2>
+        <ol>
+          <li>Type or paste your text in the box. Every style updates as you type.</li>
+          <li>Click the style you like. It is copied to your clipboard.</li>
+          <li>Paste it into your bio, caption, post or name field.</li>
+          <li>Check how it looks on a phone before you save. If a letter shows as a box, pick another style.</li>
+        </ol>
+
+        <h2 class="mt-8">Which style to use where</h2>
+        <p>
+          Bold and sans bold work well for a heading line in a bio or a caption, because almost every phone shows them. Cursive and gothic are better for one short word, since long runs are hard to read. Small caps and wide text give a quiet, spaced-out look for a name. Bubble and square letters stand out in a comment but are tiring in a full sentence. Strikethrough is handy for a joke correction, as in "I'm f̶i̶n̶e̶ great".
+        </p>
+        <p>
+          Styled characters count toward character limits the same as normal letters on most apps, though a few count them as two. Check the length with the <a href="/word-counter">word counter</a>, and fix capitals first with the <a href="/case-converter">case converter</a>.
+        </p>
+
+        <h2 class="mt-8">Font generator FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/case-converter">Case converter</a> ·
+            <a href="/word-counter">Word counter</a> ·
+            <a href="/word-unscrambler">Word unscrambler</a> ·
+            <a href="/anagram-solver">Anagram solver</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+
+  <script is:inline src="/font-generator.js"></script>
+  <script is:inline>
+    (() => {
+      const F = globalThis.BriskReadFonts;
+      if (!F) return;
+      const text = document.getElementById('fg-text');
+      const status = document.getElementById('fg-status');
+      const outs = [...document.querySelectorAll('.fg-row')];
+      const render = () => {
+        const v = text.value || 'Your text here';
+        outs.forEach((b) => { b.querySelector('.fg-out').textContent = F.convert(v, b.dataset.style); });
+      };
+      text.addEventListener('input', render);
+      outs.forEach((b) => b.addEventListener('click', async () => {
+        const v = b.querySelector('.fg-out').textContent;
+        const name = b.querySelector('.fg-name').textContent;
+        try {
+          await navigator.clipboard.writeText(v);
+          status.textContent = `Copied ${name}.`;
+          b.classList.add('done');
+          setTimeout(() => b.classList.remove('done'), 1200);
+        } catch {
+          status.textContent = 'Your browser blocked copying. Select the text and press Ctrl+C.';
+        }
+      }));
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+  @media (max-width: 640px) { .content-card { padding: 1.5rem 1.1rem; } }
+  .fg-label { display: block; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text); }
+  .fg textarea {
+    width: 100%; padding: 0.8rem 1rem; font-size: 1.2rem; border-radius: 0.6rem; resize: vertical;
+    border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-text); font-family: inherit;
+  }
+  .fg-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .fg-row {
+    width: 100%; display: grid; grid-template-columns: 9.5rem 1fr auto; align-items: center; gap: 0.75rem; text-align: left;
+    padding: 0.7rem 0.9rem; border-radius: 0.6rem; border: 1px solid var(--color-border); background: var(--color-bg-subtle);
+    color: var(--color-text); font: inherit; cursor: pointer;
+  }
+  .fg-row:hover, .fg-row:focus-visible { border-color: var(--color-primary); }
+  .fg-name { font-size: 0.8rem; color: var(--color-text-muted); }
+  .fg-out { font-size: 1.25rem; overflow-wrap: anywhere; }
+  .fg-copy { font-size: 0.8rem; font-weight: 600; color: var(--color-primary); }
+  .fg-row.done .fg-copy::after { content: 'ed'; }
+  @media (max-width: 560px) { .fg-row { grid-template-columns: 1fr auto; } .fg-name { grid-column: 1 / -1; } }
+</style>

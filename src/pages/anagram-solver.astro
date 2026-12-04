@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+import UnscramblerTool from '../components/UnscramblerTool.astro';
+
+const pageTitle = 'Anagram Solver: Find Every Anagram of a Word | BriskRead';
+const pageDescription = 'Free anagram solver. Type a word or a set of letters and find every English word that uses all of them, with blank tiles, filters and points.';
+
+const examples = [
+  ['listen', 'silent, enlist, tinsel, inlets'],
+  ['night', 'thing'],
+  ['earth', 'heart, hater, rathe'],
+  ['angel', 'angle, glean'],
+  ['stressed', 'desserts'],
+];
+
+const faqs = [
+  {
+    q: 'What is an anagram?',
+    a: 'An anagram is a word made by rearranging every letter of another word exactly once. "Listen" and "silent" are anagrams because they use the same six letters. If a word leaves letters out, it is not a full anagram, though word games still count it as a valid play.',
+  },
+  {
+    q: 'How is the anagram solver different from the word unscrambler?',
+    a: 'The anagram solver shows only words that use all of your letters, which is what you want for crosswords, cryptic clues and word puzzles with a fixed answer length. The word unscrambler shows every word you can make from some or all of the letters, which is what you want in a tile game. Tick "Also show shorter words" here to switch to that wider search.',
+  },
+  {
+    q: 'Can it solve anagrams of phrases?',
+    a: 'It finds single-word anagrams. Type a phrase and the spaces are ignored, so "dormitory" and "dirty room" give the same result. Splitting a long phrase into several new words has thousands of possible answers, so for that, find one long word here first and then work with the letters that are left.',
+  },
+  {
+    q: 'What does a ? do?',
+    a: 'A question mark (or *) is a blank that can be any letter. It helps when you know the answer length but not one of its letters, for example a crossword answer where one crossing letter is missing.',
+  },
+  {
+    q: 'Why is a word I know missing?',
+    a: 'The solver uses the ENABLE list of about 172,000 words. It has no proper nouns, place names, abbreviations or words with hyphens or apostrophes, and very new slang may be missing.',
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'BriskRead Anagram Solver',
+  url: 'https://briskread.com/anagram-solver',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any (web browser)',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appSchema)} />
+  <section class="tool-seo mt-8">
+    <div class="container max-w-3xl">
+      <div class="glass content-card">
+        <h1>Anagram Solver</h1>
+        <p class="lede">
+          Enter a word or a jumble of letters to find every English word that uses all of them. Add ? for an unknown letter, or tick one box to also see the shorter words hiding inside. Free, with no signup.
+        </p>
+
+        <div class="mt-6"><UnscramblerTool mode="anagram" example="e.g. LISTEN" /></div>
+
+        <h2 class="mt-8">Well-known anagram pairs</h2>
+        <table class="an-table">
+          <thead><tr><th scope="col">Word</th><th scope="col">Anagrams</th></tr></thead>
+          <tbody>
+            {examples.map(([w, a]) => (
+              <tr><td><a href={`/anagram-solver?letters=${w}`}>{w}</a></td><td>{a}</td></tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2 class="mt-8">How to solve an anagram by hand</h2>
+        <p>
+          Start with the awkward letters. A Q almost always needs a U, and letters like J, X and Z narrow the options fast. Next, pull out common pairs and endings: TH, CH, SH, ING, ED, ER, TION. Then try the remaining vowels between the consonant groups. Writing the letters in a circle, rather than in a row, stops your eye from fixing on the original order, which is why so many puzzle solvers do it.
+        </p>
+        <p>
+          Anagrams are a staple of cryptic crosswords, where the clue usually contains a word such as "broken", "confused" or "wild" next to the letters to rearrange. When you have the answer length from the grid, set the Length filter to it.
+        </p>
+
+        <h2 class="mt-8">Anagram solver FAQ</h2>
+        {faqs.map(({ q, a }) => (
+          <>
+            <h3 class="faq-q">{q}</h3>
+            <p>{a}</p>
+          </>
+        ))}
+
+        <div class="related mt-8">
+          <h2>Related free tools</h2>
+          <p>
+            <a href="/word-unscrambler">Word unscrambler</a> ·
+            <a href="/font-generator">Font generator</a> ·
+            <a href="/case-converter">Case converter</a> ·
+            <a href="/word-counter">Word counter</a> ·
+            <a href="/">Online speed reader</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ads-section mt-8">
+    <div class="container max-w-3xl">
+      <AdSlot placement="MID" format="auto" />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .max-w-3xl { max-width: 860px; margin: 0 auto; }
+  .content-card { padding: 2.5rem; border-radius: var(--radius-lg); background: var(--color-bg-card); border: 1px solid var(--color-border); }
+  .lede { font-size: 1.1rem; color: var(--color-text-muted); margin-bottom: 1rem; line-height: 1.65; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+  h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .faq-q { font-size: 1rem; margin: 1rem 0 0.35rem; }
+  p { color: var(--color-text-muted); margin-bottom: 0.75rem; line-height: 1.7; }
+  ol { margin-left: 1.25rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .related { border-top: 1px solid var(--color-border); padding-top: 1.5rem; }
+  .related p { line-height: 2; }
+  .btn { text-decoration: none; }
+  @media (max-width: 640px) { .content-card { padding: 1.5rem 1.1rem; } }
+  .an-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .an-table th, .an-table td { padding: 0.5rem 0.65rem; border: 1px solid var(--color-border); text-align: left; color: var(--color-text-muted); }
+  .an-table thead th { background: var(--color-bg-subtle); color: var(--color-text); }
+</style>

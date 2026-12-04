@@ -42,46 +42,71 @@
     clampReaderIndex(Math.round((percent / 100) * Math.max(0, length - 1)), length)
   );
 
-  // Chrome kills a single long utterance after ~15s, and remote voices fail sooner,
-  // so speech has to be queued in short pieces. Splits on sentence ends where possible,
-  // else on a space. Each chunk carries its absolute offset in the source string so
-  // onboundary charIndex can still be mapped back to a word. 220 chars ≈ 9-10s at
-  // normal rate — long enough to keep inter-chunk gaps rare, short enough to dodge
-  // Chrome's long-utterance cutoff.
-  const chunkForTTS = (text, baseOffset = 0, maxLen = 220) => {
+  // Speech is queued in pieces: Chrome kills one long utterance after ~15s and remote
+  // voices fail sooner. Every cut ends the voice's sentence melody (pitch drops, it stops),
+  // so pieces are whole sentences, grouped up to maxLen characters, and never cross a
+  // paragraph. Only a single sentence longer than hardMax is split, at its last comma,
+  // semicolon, colon or dash before the limit. The last piece of each paragraph is marked
+  // paraEnd so the player can leave a reader's pause there. Each piece keeps its absolute
+  // offset in the source so onboundary charIndex still maps back to a word.
+  const TTS_ABBREV = /(?:^|[\s(])(?:mr|mrs|ms|dr|prof|st|jr|sr|vs|etc|e\.g|i\.e|no|vol|fig|inc|ltd|approx)\.$/i;
+  const ttsSentenceSpans = (para) => {
+    const spans = [];
+    const re = /[.!?\u2026]+["'\u201d\u2019)\]]*(?=\s|$)/g;
+    let start = 0;
+    let m;
+    while ((m = re.exec(para))) {
+      const end = m.index + m[0].length;
+      if (m[0] === '.' && TTS_ABBREV.test(para.slice(Math.max(0, m.index - 8), end))) continue;
+      spans.push([start, end]);
+      start = end;
+    }
+    if (para.slice(start).trim()) spans.push([start, para.length]);
+    return spans;
+  };
+
+  const chunkForTTS = (text, baseOffset = 0, maxLen = 220, hardMax = Math.round(maxLen * 1.3)) => {
     const chunks = [];
-    let pos = 0;
-    while (pos < text.length) {
-      while (pos < text.length && /\s/.test(text[pos])) pos += 1;
-      if (pos >= text.length) break;
-
-      if (text.length - pos <= maxLen) {
-        chunks.push({ text: text.slice(pos), offset: baseOffset + pos });
-        break;
+    const paraRe = /[^\n]+/g;
+    let pm;
+    while ((pm = paraRe.exec(text))) {
+      const para = pm[0];
+      if (!para.trim()) continue;
+      const before = chunks.length;
+      const push = (s, e) => {
+        const piece = para.slice(s, e);
+        const lead = piece.length - piece.trimStart().length;
+        const body = piece.trim();
+        if (body) chunks.push({ text: body, offset: baseOffset + pm.index + s + lead });
+      };
+      let cur = null;
+      for (const [s, e] of ttsSentenceSpans(para)) {
+        if (cur && e - cur[0] <= maxLen) { cur[1] = e; continue; }
+        if (cur) push(cur[0], cur[1]);
+        let a = s;
+        while (a < e && /\s/.test(para[a])) a += 1;
+        // One sentence over the hard limit: break it at a clause mark, else at a space.
+        while (e - a > hardMax) {
+          const win = para.slice(a, a + hardMax);
+          let cut = Math.max(win.lastIndexOf(', '), win.lastIndexOf('; '), win.lastIndexOf(': '),
+            win.lastIndexOf(' \u2014 '), win.lastIndexOf(' \u2013 '), win.lastIndexOf(' - ')) + 1;
+          if (cut < hardMax * 0.3) cut = win.lastIndexOf(' ');
+          if (cut <= 0) cut = hardMax; // one unbroken run longer than the limit
+          push(a, a + cut);
+          a += cut;
+        }
+        cur = [a, e];
       }
-
-      const slice = text.slice(pos, pos + maxLen);
-      const sentenceEnd = Math.max(
-        slice.lastIndexOf('. '), slice.lastIndexOf('! '),
-        slice.lastIndexOf('? '), slice.lastIndexOf('\n')
-      );
-      // Only honour a sentence break if it isn't so early that chunks get tiny. A long
-      // sentence breaks at a comma or semicolon (a natural pause) before any plain space.
-      const clauseEnd = Math.max(slice.lastIndexOf(', '), slice.lastIndexOf('; '), slice.lastIndexOf(': '));
-      let cut = sentenceEnd > maxLen * 0.4 ? sentenceEnd + 1
-        : clauseEnd > maxLen * 0.4 ? clauseEnd + 1
-        : slice.lastIndexOf(' ');
-      if (cut <= 0) cut = maxLen; // ponytail: unbroken run longer than maxLen, hard split
-
-      chunks.push({ text: text.slice(pos, pos + cut), offset: baseOffset + pos });
-      pos += cut;
+      if (cur) push(cur[0], cur[1]);
+      if (chunks.length > before) chunks[chunks.length - 1].paraEnd = true;
     }
     return chunks;
   };
 
-  // Fastest speech that still sounds like words. Above ~240 wpm voices turn into blabber,
-  // so Audio Sync caps the spoken pace here and the visuals slow to follow it.
-  const TTS_MAX_CLEAR_WPM = 240;
+  // Fastest speech that still sounds like a person reading aloud. Natural read-aloud pace is
+  // ~150-180 wpm; at 240 (the old cap, 1.6x) voices sounded rushed; 200 measured 1.55x on Microsoft Mark. Audio Sync caps the
+  // spoken pace here and the visuals slow to follow it.
+  const TTS_MAX_CLEAR_WPM = 180;
   const TTS_MAX_CLEAR_RATE = TTS_MAX_CLEAR_WPM / 150;
 
   // Relative speaking time of each word, in syllables, for voices that report no word timing.
@@ -109,11 +134,12 @@
   // Plan one chunk: the rate that makes it last exactly as long as its words take at the
   // target wpm (capped for clarity), and when each word should appear. Never above rate
   // 2.0: Chrome's network voices silently never start past it.
-  const ttsChunkPlan = (words, wpm, unitMs) => {
+  // Pass fixedRate to plan a piece at a rate chosen for the whole stretch (see ttsSteadyRate).
+  const ttsChunkPlan = (words, wpm, unitMs, fixedRate) => {
     const weights = ttsWordWeights(words);
     const total = weights.reduce((a, b) => a + b, 0) || 1;
     const targetMs = (words.length * 60000) / Math.max(1, Math.min(wpm, TTS_MAX_CLEAR_WPM));
-    const rate = Math.min(2, Math.max(0.5, (total * unitMs) / targetMs));
+    const rate = fixedRate > 0 ? fixedRate : Math.min(2, Math.max(0.5, (total * unitMs) / targetMs));
     const speechMs = (total * unitMs) / rate;
     let acc = 0;
     const starts = weights.map((w, i) => {
@@ -123,6 +149,11 @@
     });
     return { rate, starts, speechMs, weightTotal: total };
   };
+
+  // One speaking rate for a stretch of reading, like a person reading aloud. Set from the
+  // average word length of the text ahead, not per piece: per-piece rates made the voice
+  // speed up and slow down from one piece to the next (long words got rushed).
+  const ttsSteadyRate = (words, wpm, unitMs) => ttsChunkPlan(words, wpm, unitMs).rate;
 
   // Learn a voice's real speed from a finished chunk, so the next chunk lands on target.
   // Short chunks are too noisy to trust; the blend keeps one odd chunk from swinging it.
@@ -175,6 +206,7 @@
     ttsWordWeights,
     initialTTSUnitMs,
     ttsChunkPlan,
+    ttsSteadyRate,
     updateTTSUnitMs,
     voiceScore,
     curateVoices,

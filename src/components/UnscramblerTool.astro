@@ -1,0 +1,151 @@
+---
+// Shared form for /word-unscrambler and /anagram-solver. Logic: public/word-unscrambler.js.
+// The word list (public/data/words.txt) is fetched on first search and cached by the browser.
+interface Props { mode: 'unscramble' | 'anagram'; example: string }
+const { mode, example } = Astro.props;
+const anagram = mode === 'anagram';
+---
+
+<div class="us" id="us" data-mode={mode}>
+  <form id="us-form" autocomplete="off">
+    <label for="us-letters" class="us-label">{anagram ? 'Word or letters to rearrange' : 'Your letters'}</label>
+    <div class="us-row">
+      <input id="us-letters" type="text" inputmode="text" maxlength="40" spellcheck="false"
+        placeholder={example} aria-describedby="us-hint" />
+      <button type="submit" class="btn btn-primary">{anagram ? 'Find anagrams' : 'Unscramble'}</button>
+    </div>
+    <p class="muted small" id="us-hint">Up to 15 letters. Type ? or * for a blank tile that can be any letter.</p>
+
+    <details class="us-more" open={!anagram}>
+      <summary>Filters</summary>
+      <div class="us-filters">
+        <label>Starts with <input id="us-starts" type="text" maxlength="10" /></label>
+        <label>Ends with <input id="us-ends" type="text" maxlength="10" /></label>
+        <label>Contains <input id="us-has" type="text" maxlength="10" /></label>
+        <label>Length
+          <select id="us-len">
+            <option value="0">Any</option>
+            {Array.from({ length: 14 }, (_, i) => i + 2).map((n) => <option value={n}>{n} letters</option>)}
+          </select>
+        </label>
+        <label>Sort by
+          <select id="us-sort">
+            <option value="length">Longest first</option>
+            <option value="points">Most points</option>
+            <option value="az">A to Z</option>
+          </select>
+        </label>
+        {anagram && (
+          <label class="us-check"><input id="us-partial" type="checkbox" /> Also show shorter words</label>
+        )}
+      </div>
+    </details>
+  </form>
+
+  <p class="us-status" id="us-status" aria-live="polite"></p>
+  <div id="us-results"></div>
+</div>
+
+<script is:inline src="/word-unscrambler.js"></script>
+<script is:inline>
+  (() => {
+    const U = globalThis.BriskReadUnscrambler;
+    const root = document.getElementById('us');
+    if (!U || !root) return;
+    const anagram = root.dataset.mode === 'anagram';
+    const $ = (id) => document.getElementById(id);
+    const status = $('us-status');
+    const out = $('us-results');
+    let dict = null;
+    let loading = null;
+
+    const loadDict = () => {
+      if (dict) return Promise.resolve(dict);
+      if (!loading) {
+        loading = fetch('/data/words.txt')
+          .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+          .then((t) => (dict = U.parseDictionary(t)))
+          .catch((e) => { loading = null; throw e; });
+      }
+      return loading;
+    };
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // Letters that came from a blank tile are shown underlined.
+    const wordHtml = (r) => [...r.word].map((ch, i) => (r.blankAt.includes(i) ? `<u title="blank tile">${ch}</u>` : ch)).join('');
+
+    const run = async () => {
+      const input = $('us-letters').value;
+      const { letters, blanks } = U.parseLetters(input);
+      if (!letters.length && !blanks) { status.textContent = 'Type some letters first.'; out.innerHTML = ''; return; }
+      status.textContent = 'Searching...';
+      try { await loadDict(); } catch { status.textContent = 'The word list did not load. Check your connection and try again.'; return; }
+      const exact = anagram && !($('us-partial') && $('us-partial').checked);
+      const results = U.solve(dict, input, {
+        exact,
+        startsWith: $('us-starts').value,
+        endsWith: $('us-ends').value,
+        contains: $('us-has').value,
+        length: Number($('us-len').value) || 0,
+        sort: $('us-sort').value,
+      });
+      const label = (letters + '?'.repeat(blanks)).toUpperCase();
+      if (!results.length) {
+        status.textContent = exact
+          ? `No single-word anagrams of ${label}. Tick "Also show shorter words" to see words that use some of the letters.`
+          : `No words found for ${label}. Try fewer filters or add a blank tile (?).`;
+        out.innerHTML = '';
+        return;
+      }
+      status.textContent = `${results.length.toLocaleString('en-US')} word${results.length === 1 ? '' : 's'} from ${label}.`;
+      const groups = $('us-sort').value === 'length' ? U.groupByLength(results) : [{ length: 0, words: results }];
+      const cap = 300;
+      out.innerHTML = groups.map((g) => {
+        const head = g.length ? `<h3>${g.length}-letter words <span class="muted">(${g.words.length})</span></h3>` : '';
+        const items = g.words.slice(0, cap).map((r) => `<li><span class="us-w">${wordHtml(r)}</span><span class="us-p">${r.points}</span></li>`).join('');
+        const more = g.words.length > cap ? `<p class="muted small">Showing ${cap} of ${g.words.length}. Add a filter to narrow the list.</p>` : '';
+        return `<section class="us-group">${head}<ul class="us-list">${items}</ul>${more}</section>`;
+      }).join('');
+    };
+
+    $('us-form').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+    ['us-starts', 'us-ends', 'us-has', 'us-len', 'us-sort', 'us-partial'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', () => { if ($('us-letters').value.trim()) run(); });
+    });
+    // Start fetching the list as soon as the visitor shows intent.
+    $('us-letters').addEventListener('focus', () => { loadDict().catch(() => {}); }, { once: true });
+    const q = new URLSearchParams(location.search).get('letters');
+    if (q) { $('us-letters').value = q.slice(0, 40); run(); }
+  })();
+</script>
+
+<style is:global>
+  /* Global: the results list is built by script, outside Astro's scoped classes. */
+  .us-label { display: block; font-weight: 600; margin-bottom: 0.4rem; color: var(--color-text); }
+  .us-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .us-row input {
+    flex: 1 1 14rem; padding: 0.8rem 1rem; font-size: 1.35rem; letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 0.6rem; border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-text);
+  }
+  .us-more { margin-top: 0.75rem; }
+  .us-more summary { cursor: pointer; color: var(--color-text); font-weight: 600; }
+  .us-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem 0.9rem; margin-top: 0.6rem; }
+  .us-filters label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--color-text-muted); }
+  .us-filters input, .us-filters select {
+    padding: 0.45rem 0.6rem; border-radius: 0.5rem; border: 1px solid var(--color-border-strong);
+    background: var(--color-bg); color: var(--color-text); font: inherit;
+  }
+  .us-filters input { text-transform: lowercase; }
+  .us-filters .us-check { flex-direction: row; align-items: center; gap: 0.4rem; grid-column: 1 / -1; }
+  .us-status { margin-top: 1rem; font-weight: 600; color: var(--color-text); }
+  .us-group h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+  .us-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .us-list li {
+    display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 0.45rem;
+    border: 1px solid var(--color-border); background: var(--color-bg-subtle);
+  }
+  .us-w { font-weight: 600; color: var(--color-text); letter-spacing: 0.02em; }
+  .us-w u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .us-p { font-size: 0.75rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+</style>
