@@ -18,6 +18,7 @@ export default defineConfig({
       // Skip thin/private app surfaces so crawlers focus on public content
       filter: (page) =>
         !page.includes('/account') &&
+        !page.includes('/humanizer') &&
         !page.includes('/404'),
       serialize(item) {
         const lastmod = postLastmod[item.url];

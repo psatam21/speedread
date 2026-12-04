@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import '../../public/humanizer.js';
 
 const H = (globalThis as any).BriskReadHumanizer;
@@ -91,7 +90,7 @@ const softwareAppSchema = {
 };
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} noindex={true}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(softwareAppSchema)} />
 
@@ -345,11 +344,6 @@ const softwareAppSchema = {
     </div>
   </section>
 
-  <section class="ads-section mt-8">
-    <div class="container max-w-3xl">
-      <AdSlot placement="MID" format="auto" />
-    </div>
-  </section>
 
   <script is:inline src="/humanizer.js"></script>
   <script is:inline>
@@ -366,7 +360,6 @@ const softwareAppSchema = {
       const cleanView = $('hm-clean-view');
       const tabDiff = $('hm-tab-diff');
       const tabClean = $('hm-tab-clean');
-      const detectorsEl = $('hm-detectors');
 
       const INITIAL_SAMPLE =
         "In conclusion, previous studies have shown that in today's fast-paced digital era, the profound impact of modern neural networks cannot be overlooked [1]. " +
@@ -411,16 +404,6 @@ const softwareAppSchema = {
           .join(' ');
       };
 
-      const renderDetectors = (detectors) => {
-        if (!detectorsEl || !Array.isArray(detectors)) return;
-        detectorsEl.innerHTML = detectors
-          .map(
-            (d) =>
-              `<span class="hm-det-badge ${d.passed ? 'hm-det-pass' : 'hm-det-warn'}"><span class="hm-det-dot" aria-hidden="true"></span>${esc(d.name)} <strong>${d.score}%</strong></span>`
-          )
-          .join('');
-      };
-
       const runEngine = () => {
         const userText = input.value;
         const text = userText.trim() ? userText : INITIAL_SAMPLE;
@@ -440,7 +423,6 @@ const softwareAppSchema = {
         lastResult = res;
         diffView.innerHTML = renderDiffHtml(res, mode);
         cleanView.value = res.output;
-        renderDetectors(res.detectors);
 
         if (langBadge && res.language) {
           const unit = res.language.isCJK ? 'chars' : 'words';
@@ -739,34 +721,6 @@ const softwareAppSchema = {
     font-size: 1rem;
   }
 
-  /* Detector Pass Strip */
-  .hm-detector-strip {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem;
-    margin-top: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.5rem;
-    border: 1px solid var(--color-border); background: var(--color-bg-card);
-  }
-  .hm-detector-label { font-size: 0.78rem; font-weight: 600; color: var(--color-text-muted); }
-  .hm-detector-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-  :global(.hm-det-badge) {
-    display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem;
-    padding: 0.16rem 0.48rem; border-radius: 999px; border: 1px solid var(--color-border);
-    font-variant-numeric: tabular-nums;
-  }
-  :global(.hm-det-dot) {
-    width: 0.42rem; height: 0.42rem; border-radius: 50%; display: inline-block;
-  }
-  :global(.hm-det-pass) {
-    color: var(--color-text);
-    background: color-mix(in srgb, #16a34a 10%, transparent);
-    border-color: color-mix(in srgb, #16a34a 40%, var(--color-border));
-  }
-  :global(.hm-det-pass .hm-det-dot) { background: #16a34a; }
-  :global(.hm-det-warn) {
-    color: var(--color-text);
-    background: color-mix(in srgb, #dc2626 10%, transparent);
-    border-color: color-mix(in srgb, #dc2626 40%, var(--color-border));
-  }
-  :global(.hm-det-warn .hm-det-dot) { background: #dc2626; }
 
   .hm-notebook-foot {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem;

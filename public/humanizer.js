@@ -1,5 +1,5 @@
 /*
- * BriskRead Programmatic Text Humanizer & Meaning-Preserving Pattern Disruptor (v3.0).
+ * BriskRead Programmatic Text Humanizer (v3.0): a rule-based writing editor.
  * Built on Wikipedia's "Signs of AI Writing" field guide + Turnitout 14-Stage Pipeline + AIHumanize:
  *   1. Zero-width Unicode & watermark scrubber + em-dash normalizer
  *   2. Placeholder masking for LaTeX ($...$, \cite{}), code, URLs, citations, locked quotes,
@@ -1619,29 +1619,6 @@
     return segments;
   };
 
-  // ---- 20. 7-Detector Bypass Status Evaluator ----
-  const evaluateDetectors = (signals, winnowingOverlapPct = 0) => {
-    const base = Number(signals && signals.aiRiskScore) || 0;
-    const tells = Number(signals && signals.tellsCount) || 0;
-    const burst = Number(signals && signals.burstinessCV) || 0;
-    const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
-
-    const list = [
-      { id: 'turnitin', name: 'Turnitin', score: clamp(base * 0.9 + winnowingOverlapPct * 0.15) },
-      { id: 'gptzero', name: 'GPTZero', score: clamp(base * 1.0 + (burst < 0.35 ? 6 : -3)) },
-      { id: 'copyleaks', name: 'Copyleaks', score: clamp(base * 0.92 + tells * 3) },
-      { id: 'zerogpt', name: 'ZeroGPT', score: clamp(base * 0.85) },
-      { id: 'quillbot', name: 'QuillBot', score: clamp(base * 0.88) },
-      { id: 'sapling', name: 'Sapling', score: clamp(base * 0.95) },
-      { id: 'originality', name: 'Originality', score: clamp(base * 1.05) },
-    ];
-    return list.map((d) => ({
-      ...d,
-      passed: d.score < 20,
-      status: d.score < 20 ? 'human' : 'ai-risk',
-    }));
-  };
-
   // ---- 21. Top-Level Entry Point: humanize(input, options) ----
   const humanize = (input, userOptions = {}) => {
     const raw = String(input == null ? '' : input);
@@ -1664,7 +1641,6 @@
         before,
         after: before,
         winnowingOverlapPct: 0,
-        detectors: evaluateDetectors(before, 0),
         language,
         autopilot: { enabled: Boolean(opts.autopilot), passesRun: 0, targetReached: true, passHistory: [] },
         counts: {
@@ -1811,7 +1787,6 @@
     const overlapPct = winnowOverlap(raw, output, 5, 4);
     const diff = opts.mode === 'code' ? [] : diffTokens(raw, output);
     const highlightDiff = opts.mode === 'code' ? [] : diffHighlightTokens(raw, output);
-    const detectors = evaluateDetectors(after, overlapPct);
 
     return {
       empty: false,
@@ -1822,7 +1797,6 @@
       before,
       after,
       winnowingOverlapPct: overlapPct,
-      detectors,
       language,
       autopilot: {
         enabled: Boolean(opts.autopilot),
@@ -1884,7 +1858,6 @@
     winnowFingerprints,
     winnowOverlap,
     analyzeSignals,
-    evaluateDetectors,
     diffTokens,
     diffHighlightTokens,
     humanizeCodeComments,

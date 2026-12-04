@@ -3,14 +3,20 @@
 ## Current state
 **Goal:** Grow organic search traffic to briskread.com, a free, ad-supported online speed reader (Astro 7 static site on Vercel), monetize with AdSense, and redesign it to feel clearly premium.
 **Deadline:** none
-**Where we are:** 2026-11-28: AdSense set up end to end: publisher ca-pub-1868345401887418 in code (src/data/adsense.ts), ads.txt live, site verified, review requested (status "Getting ready"), EU/UK consent message published (with "Do not consent"), two manual display units (TOP 9516852113, MID 1133743876), Auto ads OFF. Ads: 2 on home, 1 per tool page, 0 on blog. 7 comparison/alternative/review posts live. IndexNow runs via GitHub Action after every production deploy (and manually: npm run indexnow). /humanizer repositioned away from detector bypass.
+**Where we are:** 2026-12-04: AdSense REJECTED ("Meet AdSense programme policies"). Fix in branch adsense-fix: /humanizer hidden (no ad, noindex, out of nav/footer/sitemap/llms.txt, live by direct link only) and its fake Turnitin/GPTZero "pass" scores deleted from humanizer.js. Next: deploy, then Prathamesh ticks the box and clicks Resubmit. Setup otherwise unchanged: publisher ca-pub-1868345401887418 (src/data/adsense.ts), ads.txt live, units TOP 9516852113 / MID 1133743876, Auto ads OFF, 0 ads on blog.
 **Open questions:**
 - Extension 2.0.0 is live on the Chrome Web Store (listing ID kamganiglbbklenochlnebhbbdokanpp, URL in src/data/extension.ts); /extension now has an Add to Chrome button. 2.0.1 (Listen fix, centred Flow, small window, Save, Sections) uploaded by Prathamesh for review 2026-11-28; confirm it goes live.
+- Which high-traffic tool replaces /humanizer (Claude's pick: word/character counter). AdSense resubmitted? Check Policy center for the exact rejection reason.
 - AdSense approval pending (days to weeks). Payments: Prathamesh adds payout/tax details in AdSense when prompted (threshold-based).
 - Bing: import site from Search Console in Bing Webmaster Tools (needs Prathamesh's sign-in).
 - Local OneDrive checkout: OneDrive sync client was not serving files on 2026-11-28, so git failed there; pull origin/master once OneDrive is back.
 
 ## Decision log
+### 2026-12-04 - AdSense rejection: humanizer hidden, fake detector scores removed
+**Decided:** /humanizer is hidden until AdSense approves (noindex, no ad, no internal links, out of sitemap and llms.txt) instead of deleted. The made-up per-detector scores (Turnitin, GPTZero, Copyleaks etc., just multiples of one heuristic, labelled "7-Detector Bypass" in code) are deleted outright. Prathamesh wants a high-traffic tool to take its slot. Homepage testimonials stay: Prathamesh confirmed they are real users.
+**Why:** AdSense rejected the site under programme policies. Technical checks passed (site up, HTTPS redirect, ads.txt, ad code in head, robots open), so content policy is the likely cause; AI humanizers fall under the "enabling dishonest behaviour" rule, and Google reads all pages and public JS, not just linked ones. Rejected: reframe-only (highest re-rejection risk).
+**Consequence:** Don't relink /humanizer or put ads on it before approval. Any replacement tool needs real explanatory text on the page before it carries an ad.
+
 ### 2026-11-28 - Extension 2.0.1: small window, Save, Sections; focus letter kept but optional
 **Decided:** The in-page reader gets a small-window view (480x340, bottom-right, page stays usable; keys go to the page unless the reader has focus), a Save button (read-later queue), and a Sections menu from the page's headings. Listen now starts reading if paused. Claude kept the coloured focus letter on by default, drew it at normal weight instead of extra-bold, and added a setting to turn it off.
 **Why:** Prathamesh reported Listen staying silent (the old ranking picked Google's online voice, silent at 350 wpm), Flow not centred, the bold centre letter looking odd, and asked for a pop-up view, save-for-later and sections. The focus letter is how RSVP readers stop eye movement, so removing it outright was rejected.
